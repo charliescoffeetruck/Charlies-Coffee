@@ -2,405 +2,243 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Charlie's Coffee</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Commandes">
+<meta name="theme-color" content="#3a2117">
+<title>Commandes Charlie's</title>
 <link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: chaleureux, gourmand, direct — une caravane de quartier, pas une chaîne
-   IDEA: la boîte à cookies en kraft et l'ardoise d'une caravane vintage
-   PICTURE: la caravane Dakota sous son auvent rayé, tasse fumante et cookies sur le comptoir
-   COLOUR+TYPE: brun espresso dominant, kraft en soutien, framboise en accent ; Yellowtail pour la signature, Rubik pour le reste
-   LAYOUT: bandeaux pleine largeur ; carte en grille ; panier en tiroir latéral */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a100b);--ink:light-dark(#2e1a12,#f6e9dc);--soft:light-dark(#7a5a48,#c9ad98);--brown:#3a2117;--kraft:light-dark(#e2b781,#8a6237);--kraft-lt:light-dark(#f6e6cf,#2a1a11);--rasp:#d93a63;--line:light-dark(#ead8c3,#3d2a1f);--card:light-dark(#fff,#24170f)}
+/* VOICE: outil de travail, net et rapide, aux couleurs de Charlie's Coffee
+   IDEA: le carnet de commandes accroché dans la caravane
+   PICTURE: la file des commandes du jour, regroupées par date de retrait
+   COLOUR+TYPE: brun espresso, kraft, framboise pour ce qui attend une action ; Yellowtail pour la signature, Rubik pour tout le reste
+   LAYOUT: une colonne, barre d'onglets en haut, cartes de commande pleine largeur */
+:root{color-scheme:light dark;--bg:light-dark(#f7efe4,#1a100b);--card:light-dark(#fff,#26180f);--ink:light-dark(#2e1a12,#f6e9dc);--soft:light-dark(#7a5a48,#c9ad98);--line:light-dark(#ead8c3,#3d2a1f);--brown:#3a2117;--kraft:#e2b781;--rasp:#d93a63;--ok:light-dark(#2f7a4a,#6fcf8f);--okbg:light-dark(#e3f3e8,#173322)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}h2{font-size:clamp(30px,4vw,44px);font-weight:800}
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;font:600 16px Rubik,sans-serif;cursor:pointer;text-decoration:none}
-.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
-.b-rasp{background:var(--rasp);color:#fff}.b-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-html{scroll-padding-top:76px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.nav{position:sticky;top:0;z-index:20;background:var(--brown);color:#f6e9dc}
-.nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.logo{font:400 32px/1 Yellowtail,cursive;color:#f6e9dc;text-decoration:none;margin-right:auto}
-.links{display:flex;gap:18px;flex-wrap:wrap}.links a{color:#f6e9dc;text-decoration:none;font-weight:500}.links a:hover{color:var(--kraft)}
-.cartbtn{background:#f6e9dc;color:var(--brown)}.cartbtn b{background:var(--rasp);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
-@media(max-width:700px){.links{order:3;width:100%;gap:14px;font-size:15px;overflow-x:auto;flex-wrap:nowrap}.links a{flex:none}}
+header{background:var(--brown);color:#f6e9dc;padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:10}
+.hd{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:760px;margin:0 auto}
+.logo{font:400 28px/1 Yellowtail,cursive;margin-right:auto}.logo small{font:500 14px Rubik,sans-serif;color:var(--kraft);margin-left:8px}
+.who{font-size:14px;color:#e6d2bf}.out{background:transparent;border:2px solid #f6e9dc55;color:#f6e9dc;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.tabs{display:flex;gap:6px;padding:0 16px 12px;max-width:760px;margin:0 auto;overflow-x:auto}
+.tab{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:#ffffff1a;color:#f6e9dc;font-weight:600;font-size:15px}
+.tab[aria-selected=true]{background:#f6e9dc;color:var(--brown)}
+.tab b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--rasp);color:#fff;font-size:12px;margin-left:6px}
+.status{font-size:13px;padding:6px 16px;text-align:center;background:#00000033;color:#e6d2bf}
 </style>
-<nav class="nav"><div class="wrap">
-  <a class="logo" href="#top">Charlie's Coffee</a>
-  <div class="links"><a href="#carte">La carte</a><a href="#caravane">La caravane</a><a href="#agenda">Où nous trouver</a><a href="#evenements">Vos événements</a></div>
-  <button class="btn cartbtn" id="openCart" aria-label="Ouvrir le panier">Panier <b id="cartCount">0</b></button>
-</div></nav>
+<header>
+  <div class="hd"><div class="logo">Charlie's<small>Commandes</small></div><span class="who" id="who"></span><button class="out" id="logout" hidden>Déconnexion</button></div>
+  <div class="tabs" id="tabs" role="tablist" hidden></div>
+  <div class="status" id="status" hidden></div>
+</header>
 
 <style>
-.hero{background:var(--brown);color:#f6e9dc;padding-top:clamp(24px,4vw,56px);padding-bottom:0;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:end}
-.hero h1{font-size:clamp(36px,5vw,56px);font-weight:800;margin-bottom:18px}
-.hero p{font-size:17px;max-width:46ch;color:#e6d2bf;margin:0 0 24px}
-.hero .txt{padding-bottom:clamp(32px,5vw,72px)}.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-.hero .sig{font:400 clamp(30px,3.4vw,40px)/1 Yellowtail,cursive;color:var(--kraft);margin-bottom:10px;display:block}
-.scene{width:100%;height:auto;display:block}
-.steam{animation:rise 3.5s ease-in-out infinite;transform-origin:center}@keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-18px)}}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .txt{padding-bottom:0}}
+.login{max-width:420px;margin:48px auto;padding:0 16px}
+.login h1{font-size:32px;line-height:1.05;margin:0 0 8px}.login p{color:var(--soft);margin:0 0 20px}
+.login label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+.login input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.big{width:100%;min-height:50px;border:0;border-radius:999px;background:var(--rasp);color:#fff;font-weight:700;font-size:17px;margin-top:20px}
+.err{color:var(--rasp);min-height:22px;font-size:15px;margin-top:10px}
 </style>
-<header class="band hero" id="top"><div class="wrap">
-  <div class="txt">
-    <span class="sig">cookies &amp; café</span>
-    <h1>Des cookies généreux et du bon café, servis depuis notre caravane vintage</h1>
-    <p>Pâte maison, cuisson du jour, huit goûts qui tournent selon les saisons. Commandez en ligne et récupérez votre boîte sur notre prochain marché, sans faire la queue.</p>
-    <div class="cta"><a class="btn b-rasp" href="#carte">Voir la carte et commander</a><a class="btn b-ghost" href="#agenda">Nos prochaines dates</a></div>
-  </div>
-  <svg class="scene" viewBox="0 0 640 430" role="img" aria-label="La caravane Charlie's Coffee sous son auvent, avec un café et des cookies sur le comptoir">
-    <defs>
-      <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e8"/><stop offset="1" stop-color="#e9d6bd"/></linearGradient>
-      <pattern id="stripe" width="44" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#d93a63"/><rect x="22" width="22" height="10" fill="#fbf3e8"/></pattern>
-      <g id="ck"><circle r="17" fill="#c98b4f"/><circle r="17" fill="none" stroke="#a96f38" stroke-width="2"/><circle cx="-6" cy="-5" r="3.5" fill="#3a2117"/><circle cx="6" cy="3" r="3" fill="#3a2117"/><circle cx="-2" cy="8" r="2.5" fill="#3a2117"/><circle cx="8" cy="-7" r="2" fill="#3a2117"/></g>
-    </defs>
-    <ellipse cx="330" cy="415" rx="300" ry="14" fill="#1f110b" opacity=".6"/>
-    <rect x="0" y="404" width="640" height="26" fill="#2a170f"/>
-    <!-- corps de la caravane -->
-    <path d="M110 140 Q110 92 170 92 H470 Q560 92 575 175 L585 360 Q585 378 567 378 H128 Q110 378 110 360 Z" fill="url(#body)"/>
-    <path d="M110 300 H585 L586 330 H110 Z" fill="#c98b4f"/>
-    <path d="M110 318 H586" stroke="#3a2117" stroke-width="3"/>
-    <path d="M170 92 H470 Q560 92 575 175" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
-    <!-- fenêtre de vente -->
-    <rect x="200" y="160" width="270" height="118" rx="14" fill="#3a2117"/>
-    <rect x="212" y="172" width="246" height="94" rx="8" fill="#5a3526"/>
-    <circle cx="300" cy="214" r="26" fill="#7a4a35"/><rect x="330" y="196" width="80" height="12" rx="6" fill="#7a4a35"/><rect x="330" y="218" width="56" height="12" rx="6" fill="#7a4a35"/>
-    <!-- auvent -->
-    <path d="M186 150 H486 L506 196 H166 Z" fill="url(#stripe)"/>
-    <path d="M166 196 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 q17 14 34 0 V196 Z" fill="#d93a63"/>
-    <!-- comptoir -->
-    <rect x="184" y="276" width="302" height="16" rx="4" fill="#8a5a3a"/>
-    <use href="#ck" x="236" y="262"/><use href="#ck" x="268" y="266"/><use href="#ck" x="252" y="244"/>
-    <!-- tasse -->
-    <path d="M378 228 h52 l-6 46 q-1 6 -7 6 h-26 q-6 0 -7 -6 Z" fill="#fbf3e8"/><path d="M430 240 q18 0 14 16 q-3 10 -16 10" fill="none" stroke="#fbf3e8" stroke-width="6"/>
-    <rect x="384" y="244" width="40" height="14" fill="#3a2117"/><text x="404" y="255" text-anchor="middle" font-family="Yellowtail" font-size="12" fill="#e2b781">C</text>
-    <g fill="none" stroke="#f6e9dc" stroke-width="3" stroke-linecap="round"><path class="steam" d="M396 220 q-8 -10 0 -20"/><path class="steam" style="animation-delay:1.2s" d="M412 222 q8 -12 0 -24"/></g>
-    <!-- porte et hublot -->
-    <rect x="500" y="196" width="56" height="150" rx="10" fill="#e9d6bd" stroke="#c9b294" stroke-width="3"/><circle cx="528" cy="232" r="16" fill="#5a3526"/><circle cx="545" cy="280" r="4" fill="#3a2117"/>
-    <text x="345" y="352" text-anchor="middle" font-family="Yellowtail" font-size="34" fill="#3a2117">Charlie's Coffee</text>
-    <!-- roue, timon -->
-    <circle cx="250" cy="378" r="30" fill="#2a170f"/><circle cx="250" cy="378" r="13" fill="#c9b294"/>
-    <path d="M110 350 H40 l-10 14" stroke="#3a2117" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="60" y="364" width="10" height="40" fill="#3a2117"/>
-    <!-- ardoise -->
-    <g transform="translate(572 300) rotate(4)"><rect x="0" y="0" width="58" height="80" rx="4" fill="#2a170f"/><rect x="4" y="4" width="50" height="62" fill="#3a2a22"/><text x="29" y="26" text-anchor="middle" font-family="Yellowtail" font-size="14" fill="#f6e9dc">cookie</text><text x="29" y="48" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="13" fill="#e2b781">3,90 €</text><path d="M8 80 l-6 26 M50 80 l6 26" stroke="#2a170f" stroke-width="4"/></g>
-  </svg>
-</div></header>
+<section class="login" id="login" hidden>
+  <h1>Bonjour !</h1>
+  <p>Connectez-vous avec votre compte pour voir les commandes du site.</p>
+  <form id="loginForm" novalidate>
+    <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="big" type="submit" id="loginBtn">Se connecter</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
 
 <style>
-.offers{background:var(--kraft);color:#2e1a12;padding-block:18px}
-.offers .wrap{display:flex;gap:12px 32px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-weight:500}
-.offers strong{font-weight:800}
+main{padding:16px 0 40px}
+.prod{background:var(--brown);color:#f6e9dc;border-radius:20px;padding:16px 18px;margin-bottom:20px}
+.prod h2{font-size:20px;margin:0 0 4px}.prod p{margin:0 0 10px;color:#e6d2bf;font-size:14px}
+.pday{border-top:1px solid #ffffff22;padding:10px 0}.pday:first-of-type{border-top:0}
+.pday h3{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.pday h3 span:last-child{color:var(--kraft);white-space:nowrap;flex:none}
+.fl{display:flex;flex-wrap:wrap;gap:6px}.fl span{background:#ffffff1a;border-radius:999px;padding:4px 10px;font-size:14px}.fl b{color:var(--kraft)}
+.group{margin:22px 0 10px;font-size:18px;font-weight:800;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+.group small{font-weight:500;color:var(--soft);font-size:14px;white-space:nowrap}
+.order{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.order.new{border-color:var(--rasp);box-shadow:0 0 0 3px #d93a6322}
+.oh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.oh h3{font-size:18px;margin:0;flex:1}.oh .tot{font-weight:800;font-size:18px;white-space:nowrap}
+.meta{font-size:14px;color:var(--soft);margin:2px 0 8px}.meta a{color:inherit}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.p-nouvelle{background:var(--rasp);color:#fff}.p-acceptee{background:var(--okbg);color:var(--ok)}.p-retiree{background:var(--line);color:var(--soft)}.p-refusee{background:var(--line);color:var(--soft);text-decoration:line-through}
+.items{margin:0;padding:0;list-style:none;font-size:15px}.items li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.items li span:last-child{white-space:nowrap;color:var(--soft)}
+.box{font-size:14px;color:var(--soft);margin-top:6px}
+.liv{font-size:14px;font-weight:600;color:var(--rasp);margin:2px 0}
+.note{background:light-dark(#fff6e0,#33261a);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button,.acts a{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.acts .yes{background:var(--ok);border-color:var(--ok);color:#fff}.acts .main{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.empty{text-align:center;color:var(--soft);padding:48px 12px}
+.allcs{width:100%;min-height:46px;border-radius:999px;border:2px dashed var(--rasp);background:transparent;color:var(--rasp);font-weight:700;font-size:15px;margin:0 0 12px}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0005;z-index:40;max-width:760px;margin:0 auto}
+.sheet h3{margin:0 0 6px;font-size:20px}.sheet p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.sheet textarea{width:100%;height:120px;font-size:13px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+.sheet .row{display:flex;gap:8px;margin-top:10px}.sheet .row button{flex:1;min-height:46px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.sheet .row .main{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--brown);color:#f6e9dc;padding:12px 18px;border-radius:999px;transition:transform .25s,visibility .25s;z-index:30;font-weight:500;visibility:hidden}
+.toast.on{transform:translateX(-50%);visibility:visible}
+.demo{font-size:13px;color:var(--soft);text-align:center;margin:0 0 12px}
 </style>
-<div class="band offers"><div class="wrap">
-  <span><strong>Le cookie</strong> 3,90 €</span>
-  <span><strong>Boîte de 4</strong> 14 €</span>
-  <span><strong>Boîte de 6</strong> 20 €, soit un cookie offert</span>
-  <span>Les boîtes s'appliquent toutes seules dans votre panier</span>
-</div></div>
-
-<style>
-.menuhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.menuhead p{margin:8px 0 0;color:var(--soft);max-width:60ch}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.tab{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Rubik,sans-serif;cursor:pointer}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
-.item{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.item svg{width:100%;height:150px;display:block;background:var(--kraft-lt);border-radius:14px}
-.item h3{font-size:20px;font-weight:700}.item p{margin:0;color:var(--soft);font-size:15px;flex:1}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.price{font-weight:800;font-size:18px;white-space:nowrap}
-.add{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--rasp);color:#fff;font:600 15px Rubik,sans-serif;cursor:pointer}
-.opts{display:flex;flex-direction:column;gap:4px;font-size:15px}.opts label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
-.opts input{width:18px;height:18px;accent-color:var(--rasp)}
-.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--rasp)}
-.note{font-size:13px;color:var(--soft);margin-top:18px}
-</style>
-<section class="band" id="carte"><div class="wrap">
-  <div class="menuhead">
-    <div><h2>La carte</h2><p>Nos cookies font 120 g de pâte avant cuisson : croustillants au bord, fondants au cœur. Les boissons sont préparées au moment où vous passez récupérer votre commande.</p></div>
-  </div>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div class="grid" id="grid"></div>
-  <p class="note" id="menuNote"></p>
-</div></section>
-
-<style>
-.story{background:var(--kraft-lt)}
-.story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.story p{font-size:17px;max-width:60ch}
-.photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:180px 180px;gap:12px}
-.photo{border-radius:18px;overflow:hidden;background:var(--brown);position:relative}
-.photo:first-child{grid-row:span 2}
-.photo svg{width:100%;height:100%;display:block}
-.photo span{position:absolute;left:12px;bottom:10px;color:#f6e9dc;font-size:14px;font-weight:500}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}.facts div{font-size:15px;color:var(--soft)}.facts strong{display:block;font-size:24px;color:var(--ink)}
-@media(max-width:760px){.story .wrap{grid-template-columns:1fr}}
-</style>
-<section class="band story" id="caravane"><div class="wrap">
-  <div>
-    <h2>Une caravane, une cuisine, deux passions</h2>
-    <p>Charlie's Coffee est né d'une envie simple : proposer des pâtisseries à l'américaine et un vrai bon café sur les marchés de l'est parisien. Notre caravane Dakota, rénovée à la main, s'installe sur les marchés, les fêtes de village et les événements privés autour de Coubron.</p>
-    <p>Chaque cookie est façonné à la main, congelé cru puis cuit le jour même. Les goûts changent selon la tournée : framboise chocolat blanc, pistache, praliné maison, crème de marron en hiver…</p>
-    <div class="facts"><div><strong>8 goûts</strong>en rotation</div><div><strong>120 g</strong>de pâte par cookie</div><div><strong>Cuit</strong>le jour même</div></div>
-  </div>
-  <div>
-    <div class="photos" id="photos"></div>
-    <p class="note">Illustrations provisoires, en attendant les vraies photos de la caravane et des cookies.</p>
-  </div>
-</div></section>
-
-<style>
-.agenda{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
-.agenda li{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
-.date{font-weight:800;font-size:20px;line-height:1.1}.date small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
-.agenda h3{font-size:18px;font-weight:700}.agenda p{margin:2px 0 0;color:var(--soft);font-size:15px}
-@media(max-width:600px){.agenda li{grid-template-columns:80px minmax(0,1fr)}.agenda li .btn{grid-column:1/-1}}
-</style>
-<section class="band" id="agenda"><div class="wrap">
-  <h2>Où nous trouver</h2>
-  <ul class="agenda" id="agendaList"></ul>
-  <p class="note">Dates d'exemple, à remplacer par le vrai calendrier.</p>
-</div></section>
-
-<style>
-.events{background:var(--brown);color:#f6e9dc}
-.events .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center}
-.events p{color:#e6d2bf;font-size:17px;max-width:60ch}
-.events ul{margin:0;padding-left:20px;color:#e6d2bf}
-@media(max-width:760px){.events .wrap{grid-template-columns:1fr}}
-</style>
-<section class="band events" id="evenements"><div class="wrap">
-  <div>
-    <h2>Un mariage, un séminaire, une fête d'école ?</h2>
-    <p>La caravane se déplace pour vos événements : café et cookies à volonté pour vos invités, ou boîtes personnalisées à offrir. Dites-nous la date, le lieu et le nombre de personnes, on vous répond avec un devis.</p>
-    <a class="btn b-rasp" id="quoteBtn" href="#">Demander un devis</a>
-  </div>
-  <ul><li>Mariages et anniversaires</li><li>Événements d'entreprise</li><li>Marchés et fêtes de ville</li><li>Grosses commandes de cookies</li></ul>
-</div></section>
-
-<style>
-footer{background:#24140d;color:#c9ad98;padding:32px max(5vw,16px);font-size:15px}
-footer .wrap{display:flex;gap:16px 40px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-footer a{color:#f6e9dc}footer .logo{font-size:28px}
-</style>
-<footer><div class="wrap">
-  <span class="logo">Charlie's Coffee</span>
-  <span id="contactLine"></span>
-  <span>Food truck basé à Coubron (93)</span>
-</div></footer>
-
-<style>
-.scrim{position:fixed;inset:0;background:rgb(20 10 5/.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgb(0 0 0/.25)}
-.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
-.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:2px solid var(--line)}
-.dhead h2{font-size:26px}.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--kraft-lt);color:var(--ink);font-size:22px;cursor:pointer}
-.dbody{flex:1;overflow-y:auto;padding:16px 20px}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.line small{color:var(--soft);font-size:13px;display:block}
-.qty{display:flex;align-items:center;gap:6px}.qty button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
-.qty span{min-width:22px;text-align:center;font-weight:700}
-.sum{padding:12px 0}.sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.sum span:last-child{white-space:nowrap}.sum .tot{font-weight:800;font-size:20px;border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
-.save{color:var(--rasp);font-weight:600}
-form label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
-form input,form select,form textarea{width:100%;font:16px Rubik,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-.err{color:var(--rasp);font-size:14px;min-height:20px;margin:8px 0}
-.send{display:grid;gap:10px;margin-top:6px}
-.empty{text-align:center;padding:40px 10px;color:var(--soft)}
-.recap{white-space:pre-wrap;background:var(--kraft-lt);border-radius:14px;padding:14px;font-size:14px;margin:10px 0}
-</style>
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Votre commande" aria-hidden="true">
-  <div class="dhead"><h2>Votre commande</h2><button class="x" id="closeCart" aria-label="Fermer">×</button></div>
-  <div class="dbody" id="dbody"></div>
-</aside>
+<main class="wrap" id="app" hidden>
+  <p class="demo" id="demoNote" hidden>Mode démonstration : commandes d'exemple, rien n'est enregistré.</p>
+  <div id="prod"></div>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="sheet" hidden><h3 id="shT">Commande copiée</h3><p id="shP"></p><textarea id="shX" readonly onfocus="this.select()" onclick="this.setSelectionRange(0,this.value.length)"></textarea><div class="row"><button class="main" id="shC">Copier à nouveau</button><button id="shF">Fermer</button></div></div>
 
 <script>
 {
-/* ====== À PERSONNALISER ====== */
-const CONTACT={whatsapp:"33600000000",tel:"06 00 00 00 00",email:"contact@charliescoffee.fr",instagram:"charliescoffee"};
 const FIREBASE={apiKey:"AIzaSyBhg89CS9guqFGz7EFJ_idvFtdAP_Nv2-o",authDomain:"charlies-coffee-8dced.firebaseapp.com",projectId:"charlies-coffee-8dced",storageBucket:"charlies-coffee-8dced.firebasestorage.app",messagingSenderId:"497741828794",appId:"1:497741828794:web:4ea9df3141a0b848452883"};
-const FB_VER="11.0.2", NTFY_TOPIC="charlies-cmd-b9a1467f7444";
-const PRIX_COOKIE=3.90, BOITES=[{n:6,p:20},{n:4,p:14}];
-const SUPP={sirop:0.70,chantilly:0.50};
-const COOKIES=[
- {id:"framboise",nom:"Framboise chocolat blanc",desc:"Poudre de framboise lyophilisée et gros éclats de chocolat blanc.",dough:"#d9a56b",chip:"#fbf3e8",dot:"#d93a63"},
- {id:"pistache",nom:"Pistache",desc:"Pâte de pistache au cœur et pistaches concassées.",dough:"#c9a35f",chip:"#8fae4a",dot:"#5f7d2c"},
- {id:"nutella",nom:"Cœur Nutella",desc:"Un cœur fondant de pâte à tartiner noisette.",dough:"#b97c45",chip:"#5a3526",dot:"#3a2117"},
- {id:"bueno",nom:"Kinder Bueno",desc:"Crème chocolat blanc, morceaux de Bueno et chocolat blanc.",dough:"#d4a062",chip:"#f3e3c3",dot:"#7a4a35"},
- {id:"marron",nom:"Crème de marron",desc:"Crème de marron et éclats de meringue, la recette d'hiver.",dough:"#b68252",chip:"#7a4a35",dot:"#fbf3e8"},
- {id:"praline",nom:"Praliné maison",desc:"Noisettes caramélisées et praliné fait maison.",dough:"#c58a4d",chip:"#a8692f",dot:"#e8c08a"},
- {id:"foret",nom:"Forêt noire",desc:"Confiture de cerise noire et chocolat noir.",dough:"#9a6338",chip:"#7d1530",dot:"#2a170f"},
- {id:"speculoos",nom:"Spéculoos",desc:"Pâte de spéculoos et biscuits émiettés.",dough:"#c98b4f",chip:"#a4632c",dot:"#e2b781"}
-];
-const BOISSONS=[
- {id:"espresso",cat:"chaud",nom:"Espresso",desc:"Court et intense.",p:2.00,opts:[]},
- {id:"allonge",cat:"chaud",nom:"Café allongé",desc:"Un espresso allongé à l'eau chaude.",p:2.50,opts:[]},
- {id:"cappu",cat:"chaud",nom:"Cappuccino",desc:"Espresso, lait mousseux, mousse épaisse.",p:3.80,opts:["lait","sirop"]},
- {id:"latte",cat:"chaud",nom:"Latte",desc:"Espresso et beaucoup de lait velouté.",p:4.20,opts:["lait","sirop"]},
- {id:"choco",cat:"chaud",nom:"Chocolat chaud",desc:"Chocolat fondu et lait chaud.",p:3.80,opts:["lait","sirop","chantilly"]},
- {id:"chai",cat:"chaud",nom:"Chaï latte",desc:"Thé noir épicé, cannelle et cardamome.",p:4.20,opts:["lait","chantilly"]},
- {id:"iced",cat:"froid",nom:"Iced latte",desc:"Espresso, lait froid et glaçons.",p:4.50,opts:["lait","sirop"]},
- {id:"icedchoco",cat:"froid",nom:"Chocolat glacé",desc:"Chocolat froid, glaçons.",p:4.20,opts:["lait","chantilly"]},
- {id:"limo",cat:"froid",nom:"Limonade maison",desc:"Citron pressé, sucre de canne, eau pétillante.",p:3.50,opts:[]}
-];
-const AGENDA=[
- {d:"2026-12-12",h:"10h – 18h",nom:"Marché de Noël de Coubron",lieu:"Coubron (93)"},
- {d:"2026-12-13",h:"10h – 18h",nom:"Marché de Noël de Coubron",lieu:"Coubron (93)"},
- {d:"2026-12-19",h:"11h – 19h",nom:"Marché de Noël",lieu:"Chessy (77)"}
-];
-/* ============================== */
-
+const FB_VER="11.0.2";
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=n=>n.toFixed(2).replace(".",",")+" €";
-const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const today=new Date();today.setHours(0,0,0,0);
-const upcoming=AGENDA.filter(e=>pd(e.d)>=today).sort((a,b)=>pd(a.d)-pd(b.d));
-const fmtDate=s=>pd(s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(+n||0).toFixed(2).replace(".",",")+" €";
+const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const todayStr=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+const fmtDate=s=>s?pd(s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"Date à définir";
+const ref=o=>"#"+o.id.slice(0,6).toUpperCase();
+const OPT={lait:"lait végétal",sirop:"sirop",chantilly:"chantilly"};
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
 
-function cookieSvg(c,size){const r=size||52;let dots="";const pts=[[-18,-14,7],[14,-18,6],[20,10,7],[-6,18,6],[-24,8,5],[4,-2,8],[24,-4,4],[-12,0,4]];
- pts.forEach(([x,y,s],i)=>{dots+=`<circle cx="${x}" cy="${y}" r="${s}" fill="${i%2?c.dot:c.chip}"/>`});
- return `<svg viewBox="-110 -75 220 150" aria-hidden="true"><ellipse cx="0" cy="${r-4}" rx="${r+6}" ry="10" fill="#000" opacity=".12"/><circle r="${r}" fill="${c.dough}"/><circle r="${r}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="5"/><path d="M${-r*.7} ${-r*.5} q${r*.4} ${-r*.35} ${r*.9} ${-r*.3}" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>${dots}</svg>`}
-function cupSvg(b){const cold=b.cat==="froid";return `<svg viewBox="-110 -75 220 150" aria-hidden="true"><ellipse cx="0" cy="58" rx="46" ry="8" fill="#000" opacity=".12"/>${cold?`<path d="M-32 -50 h64 l-8 104 h-48 Z" fill="#fbf3e8" opacity=".9"/><path d="M-29 -20 h58 l-6 72 h-46 Z" fill="${b.id==="limo"?"#f2d35b":"#b07a52"}"/><rect x="-18" y="-6" width="14" height="14" rx="3" fill="#fff" opacity=".7"/><rect x="2" y="6" width="14" height="14" rx="3" fill="#fff" opacity=".7"/><path d="M8 -70 l-6 40" stroke="#d93a63" stroke-width="6" stroke-linecap="round"/>`:`<path d="M-36 -30 h72 l-8 80 q-1 6 -7 6 h-42 q-6 0 -7 -6 Z" fill="#fbf3e8"/><path d="M36 -14 q24 0 18 22 q-4 12 -22 12" fill="none" stroke="#fbf3e8" stroke-width="8"/><rect x="-33" y="-6" width="66" height="22" fill="#3a2117"/><text x="0" y="11" text-anchor="middle" font-family="Yellowtail" font-size="17" fill="#e2b781">Charlie's</text><ellipse cx="0" cy="-30" rx="36" ry="6" fill="${b.id==="espresso"||b.id==="allonge"?"#5a3526":"#e9d6bd"}"/>`}</svg>`}
+let ORDERS=[],tab="todo",fb=null,demo=location.hash==="#demo",seen=null,user="";
+const TABS=[["todo","À traiter"],["upcoming","À venir"],["past","Historique"]];
 
-/* ----- carte ----- */
-const TABS=[["cookies","Cookies"],["chaud","Boissons chaudes"],["froid","Boissons froides"]];let tab="cookies";
-function renderTabs(){$("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}">${l}</button>`).join("")}
-const OPT_LABEL={lait:"Lait végétal",sirop:`Sirop vanille ou caramel (+${eur(SUPP.sirop)})`,chantilly:`Chantilly (+${eur(SUPP.chantilly)})`};
-function renderGrid(){
- if(tab==="cookies"){
-  $("#grid").innerHTML=COOKIES.map(c=>`<article class="item">${cookieSvg(c)}<h3>${esc(c.nom)}</h3><p>${esc(c.desc)}</p><div class="row"><span class="price">${eur(PRIX_COOKIE)}</span><button class="add" data-add="${c.id}">Ajouter</button></div></article>`).join("");
-  $("#menuNote").textContent="Prenez 4 ou 6 cookies, tous goûts mélangés : le prix de la boîte s'applique automatiquement. Goûts selon disponibilité sur chaque marché.";
- }else{
-  $("#grid").innerHTML=BOISSONS.filter(b=>b.cat===tab).map(b=>`<article class="item">${cupSvg(b)}<h3>${esc(b.nom)}</h3><p>${esc(b.desc)}</p>${b.opts.length?`<div class="opts">${b.opts.map(o=>`<label><input type="checkbox" data-opt="${o}" data-for="${b.id}"> ${OPT_LABEL[o]}</label>`).join("")}</div>`:""}<div class="row"><span class="price">${eur(b.p)}</span><button class="add" data-add="${b.id}">Ajouter</button></div></article>`).join("");
-  $("#menuNote").textContent="Prix des boissons d'exemple. Les boissons sont préparées à votre arrivée.";
- }
+/* ----- filtres ----- */
+const isLiv=o=>o.retrait?.type==="livraison";
+const placeOf=o=>isLiv(o)?"🚚 Livraison":(o.retrait?.evenement||o.retrait?.lieu||"");
+const isPast=o=>o.retrait?.date&&o.retrait.date<todayStr();
+function inTab(o,t){if(t==="todo")return o.status==="nouvelle";
+ if(t==="upcoming")return (o.status==="acceptee"||o.status==="nouvelle")&&!isPast(o);
+ return o.status==="retiree"||o.status==="refusee"||isPast(o)}
+function renderTabs(){const n=ORDERS.filter(o=>o.status==="nouvelle").length;
+ $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}${k==="todo"&&n?`<b>${n}</b>`:""}</button>`).join("");
+ document.title=(n?`(${n}) `:"")+"Commandes Charlie's"}
+
+/* ----- production : cookies par goût et par date ----- */
+function renderProd(){const act=ORDERS.filter(o=>(o.status==="nouvelle"||o.status==="acceptee")&&!isPast(o));
+ const by={};act.forEach(o=>{const k=o.retrait?.date||"";const d=by[k]||(by[k]={n:0,fl:{},ev:placeOf(o)});
+  (o.lignes||[]).filter(l=>l.categorie==="cookie").forEach(l=>{d.n+=l.q;d.fl[l.nom]=(d.fl[l.nom]||0)+l.q})});
+ const days=Object.keys(by).filter(k=>by[k].n).sort((a,b)=>(a||"9")<(b||"9")?-1:1);
+ $("#prod").innerHTML=days.length?`<section class="prod"><h2>Cookies à prévoir</h2><p>Commandes nouvelles et acceptées, par date de retrait.</p>${days.map(k=>`<div class="pday"><h3><span class="l">${esc(fmtDate(k))}${by[k].ev?" · "+esc(by[k].ev):""}</span><span>${by[k].n} cookie${by[k].n>1?"s":""}</span></h3><div class="fl">${Object.entries(by[k].fl).sort((a,b)=>b[1]-a[1]).map(([f,q])=>`<span><b>${q}</b> ${esc(f)}</span>`).join("")}</div></div>`).join("")}</section>`:"";}
+
+/* ----- liste ----- */
+function smsText(o,kind){const p=(o.client?.nom||"").split(" ")[0];const q=o.retrait?.date?fmtDate(o.retrait.date):"la date convenue";
+ return kind==="ok"?(isLiv(o)?`Bonjour ${p}, c'est Charlie's Coffee ! Votre commande ${ref(o)} (${eur(o.total)}) est confirmée. Nous vous la livrons ${q} vers ${o.retrait?.heure||""} au ${o.retrait?.lieu||""}. Paiement à la livraison. À bientôt !`:`Bonjour ${p}, c'est Charlie's Coffee ! Votre commande ${ref(o)} (${eur(o.total)}) est confirmée. On vous attend ${q} vers ${o.retrait?.heure||""}${o.retrait?.evenement?" au "+o.retrait.evenement:""}. À bientôt !`)
+  :`Bonjour ${p}, c'est Charlie's Coffee. Désolés, nous ne pouvons pas honorer votre commande ${ref(o)} pour ${q}. N'hésitez pas à repasser commande pour une autre date !`}
+const smsHref=(o,k)=>`sms:${(o.client?.tel||"").replace(/[^\d+]/g,"")}?&body=${encodeURIComponent(smsText(o,k))}`;
+function card(o){const st=o.status||"nouvelle";const lbl={nouvelle:"Nouvelle",acceptee:"Acceptée",retiree:"Retirée",refusee:"Refusée"}[st]||st;
+ const c=o.cookies||{};const boxes=[c.boites6?`${c.boites6} boîte${c.boites6>1?"s":""} de 6`:"",c.boites4?`${c.boites4} boîte${c.boites4>1?"s":""} de 4`:"",c.unites?`${c.unites} à l'unité`:""].filter(Boolean).join(" + ");
+ const when=o.createdAt?new Date(o.createdAt).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+ let acts="";
+ if(st==="nouvelle")acts=`<button class="yes" data-act="acceptee" data-id="${esc(o.id)}">Accepter</button><button data-act="refusee" data-id="${esc(o.id)}">Refuser</button>`;
+ else if(st==="acceptee")acts=`<button class="${o.envoyeCaisse?"":"main "}tocs" data-cs="${esc(o.id)}">${o.envoyeCaisse?"Renvoyer vers la caisse":"Envoyer vers la caisse"}</button><a class="yes" href="${esc(smsHref(o,"ok"))}">Envoyer la confirmation SMS</a><button data-act="retiree" data-id="${esc(o.id)}">Commande retirée</button><button data-act="nouvelle" data-id="${esc(o.id)}">Annuler l'acceptation</button>`;
+ else acts=`<button data-act="${st==="refusee"?"nouvelle":"acceptee"}" data-id="${esc(o.id)}">${st==="refusee"?"Remettre à traiter":"Annuler le retrait"}</button>`;
+ if(st==="refusee")acts+=`<a href="${esc(smsHref(o,"no"))}">Prévenir le client</a>`;
+ return `<article class="order${st==="nouvelle"?" new":""}"><div class="oh"><h3>${esc(o.client?.nom)}<span class="pill p-${esc(st)}">${esc(lbl)}</span></h3><span class="tot">${eur(o.total)}</span></div>
+ ${isLiv(o)?`<div class="liv">🚚 Livraison : ${esc(o.retrait?.lieu||"adresse à demander")}${o.retrait?.distanceKm!=null?` · ${String(o.retrait.distanceKm).replace(".",",")} km`:" · distance non vérifiée"}</div>`:""}<div class="meta">${esc(ref(o))} · ${isLiv(o)?"livraison":"retrait"} vers ${esc(o.retrait?.heure||"?")} · <a href="tel:${esc((o.client?.tel||"").replace(/[^\d+]/g,""))}">${esc(o.client?.tel)}</a>${when?` · reçue le ${esc(when)}`:""}${o.envoyeCaisse?" · ✓ dans la caisse":""}</div>
+ <ul class="items">${(o.lignes||[]).map(l=>`<li><span>${esc(l.q)} × ${esc(l.nom)}${l.options?.length?` <small>(${esc(l.options.map(x=>OPT[x]||x).join(", "))})</small>`:""}</span><span>${eur(l.prixUnitaire*l.q)}</span></li>`).join("")}</ul>
+ ${boxes?`<div class="box">Cookies : ${esc(boxes)}</div>`:""}${o.note?`<div class="note">${esc(o.note)}</div>`:""}
+ <div class="acts">${acts}</div></article>`}
+function renderList(){const L=ORDERS.filter(o=>inTab(o,tab));
+ if(!L.length){$("#list").innerHTML=`<div class="empty">${tab==="todo"?"Aucune commande à traiter. Les nouvelles commandes du site apparaîtront ici toutes seules.":tab==="upcoming"?"Aucune commande à venir.":"Pas encore d'historique."}</div>`;return}
+ const g={};L.forEach(o=>{const k=o.retrait?.date||"";(g[k]=g[k]||[]).push(o)});
+ const keys=Object.keys(g).sort((a,b)=>tab==="past"?((b||"")<(a||"")?-1:1):((a||"9")<(b||"9")?-1:1));
+ $("#list").innerHTML=keys.map(k=>{const os=g[k].sort((a,b)=>(a.retrait?.heure||"")<(b.retrait?.heure||"")?-1:1);const t=os.filter(o=>o.status!=="refusee").reduce((s,o)=>s+(+o.total||0),0);
+  const pl=[...new Set(os.map(placeOf).filter(Boolean))],ev=pl.join(" + ");
+  const acc=os.filter(o=>o.status==="acceptee"&&!o.envoyeCaisse);
+  return `<h2 class="group"><span>${esc(fmtDate(k))}${ev?" · "+esc(ev):""}</span><small>${os.length} commande${os.length>1?"s":""} · ${eur(t)}</small></h2>${acc.length>1&&tab!=="past"?`<button class="allcs" data-csall="${esc(acc.map(o=>o.id).join(","))}">Envoyer les ${acc.length} commandes acceptées vers la caisse</button>`:""}${os.map(card).join("")}`}).join("")}
+function render(){renderTabs();renderProd();renderList()}
+
+/* ----- actions ----- */
+const pending={};
+$("#list").addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.dataset.id,st=b.dataset.act;const o=ORDERS.find(x=>x.id===id);if(!o)return;
+ if(st==="refusee"&&pending[id]!=="refusee"){pending[id]="refusee";b.textContent="Confirmer le refus";setTimeout(()=>{delete pending[id];if(b.isConnected)b.textContent="Refuser"},3000);return}
+ delete pending[id];b.disabled=true;
+ try{await setStatus(id,st);
+  toast({acceptee:"Acceptée : envoyez la confirmation par SMS",retiree:"Marquée comme retirée",refusee:"Refusée : prévenez le client par SMS",nouvelle:"Remise à traiter"}[st]||"Mis à jour")}
+ catch(err){b.disabled=false;toast("Échec de la mise à jour, vérifiez la connexion")}});
+async function setStatus(id,st){if(demo){const o=ORDERS.find(x=>x.id===id);o.status=st;render();return}
+ const f=fb.fs;await f.updateDoc(f.doc(fb.db,"commandes",id),{status:st,majPar:user,majLe:f.serverTimestamp()})}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;try{localStorage.setItem("cmd-tab",tab)}catch(x){}render();scrollTo(0,0)});
+
+/* ----- envoi vers la caisse (copier-coller) ----- */
+function csPayload(L){const r=v=>v===undefined||v===null?"":v;
+ const o=L.map(x=>[x.id,r(x.client?.nom),r(x.client?.tel),r(x.retrait?.date),r(x.retrait?.evenement),r(x.retrait?.lieu),r(x.retrait?.heure),+x.total||0,r(x.note),+(x.cookies?.boites4)||0,+(x.cookies?.boites6)||0,(x.lignes||[]).map(l=>[l.nom,l.categorie==="cookie"?1:0,l.q,l.prixUnitaire,(l.options||[]).join("|")]),isLiv(x)?"L":""]);
+ const u=new TextEncoder().encode(JSON.stringify({v:2,o}));let b="";for(let i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);return "CC:"+btoa(b).replace(/=+$/,"")}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const x=$("#shX");x.value=t;x.select();return document.execCommand("copy")}catch(_){return false}}}
+async function sendToCaisse(ids){const L=ids.map(id=>ORDERS.find(o=>o.id===id)).filter(Boolean);if(!L.length)return;const t=csPayload(L);const ok=await copyText(t);
+ $("#shX").value=t;$("#shT").textContent=ok?(L.length>1?`${L.length} commandes copiées`:"Commande copiée"):"Copiez le texte ci-dessous";
+ $("#shP").textContent=ok?"C'est déjà copié, inutile de sélectionner le texte. Ouvrez la caisse, onglet Agenda, « Coller une commande », appui long dans le cadre, puis Coller.":"Touchez le cadre (tout le texte se sélectionne), choisissez Copier, puis collez dans la caisse (Agenda, « Coller une commande »).";
+ $("#sheet").hidden=false;
+ if(!demo){const f=fb.fs;L.forEach(o=>f.updateDoc(f.doc(fb.db,"commandes",o.id),{envoyeCaisse:f.serverTimestamp()}).catch(()=>{}))}else{L.forEach(o=>o.envoyeCaisse=Date.now());render()}}
+$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-cs],[data-csall]");if(!b)return;sendToCaisse(b.dataset.cs?[b.dataset.cs]:b.dataset.csall.split(","))});
+$("#shC").addEventListener("click",async()=>{const ok=await copyText($("#shX").value);toast(ok?"Copié":"Copie impossible : sélectionnez le texte")});
+$("#shF").addEventListener("click",()=>{$("#sheet").hidden=true});
+
+/* ----- alerte sonore pour une nouvelle commande ----- */
+let actx=null;function ding(){try{actx=actx||new AudioContext();[0,.18].forEach((t,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i?1046:784;g.gain.setValueAtTime(.0001,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+t+.35);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.4)})}catch(e){}}
+document.addEventListener("click",()=>{try{actx=actx||new AudioContext();actx.resume()}catch(e){}},{once:true});
+function ingest(list){const ids=new Set(list.map(o=>o.id));
+ if(seen){const fresh=list.filter(o=>!seen.has(o.id)&&o.status==="nouvelle");if(fresh.length){ding();toast(fresh.length>1?`${fresh.length} nouvelles commandes`:`Nouvelle commande de ${(fresh[0].client?.nom||"").split(" ")[0]}`)}}
+ seen=ids;ORDERS=list;render()}
+
+/* ----- écrans ----- */
+function show(view){$("#login").hidden=view!=="login";$("#app").hidden=view!=="app";$("#tabs").hidden=view!=="app";$("#logout").hidden=view!=="app"||demo}
+function setStatusBar(t){const s=$("#status");s.hidden=!t;s.textContent=t||""}
+addEventListener("online",()=>setStatusBar(""));addEventListener("offline",()=>setStatusBar("Hors connexion : les commandes affichées peuvent ne pas être à jour."));
+
+/* ----- Firebase ----- */
+async function loadFb(){const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+ const [a,au,fs]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+ const app=a.initializeApp(FIREBASE);let db;try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache()})}catch(e){db=fs.getFirestore(app)}
+ return {au,fs,auth:au.getAuth(app),db}}
+let unsub=null;
+function listen(){const f=fb.fs;const q=f.query(f.collection(fb.db,"commandes"),f.orderBy("createdAt","desc"),f.limit(300));
+ unsub=f.onSnapshot(q,snap=>{ingest(snap.docs.map(d=>{const x=d.data();return {...x,id:d.id,createdAt:x.createdAt?.toMillis?x.createdAt.toMillis():null,envoyeCaisse:x.envoyeCaisse?.toMillis?x.envoyeCaisse.toMillis():(x.envoyeCaisse||null)}}))},
+  err=>setStatusBar("Impossible de lire les commandes : "+(err.code==="permission-denied"?"accès refusé (vérifiez les règles Firestore).":"vérifiez la connexion.")))}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const em=$("#em").value.trim(),pw=$("#pw").value;
+ if(!em||!pw){$("#loginErr").textContent="Saisissez votre e-mail et votre mot de passe.";return}
+ $("#loginBtn").disabled=true;$("#loginBtn").textContent="Connexion…";$("#loginErr").textContent="";
+ try{await fb.au.signInWithEmailAndPassword(fb.auth,em,pw)}
+ catch(err){$("#loginErr").textContent=/invalid|wrong|not-found|credential/.test(err.code||"")?"E-mail ou mot de passe incorrect.":err.code==="auth/too-many-requests"?"Trop d'essais, réessayez dans quelques minutes.":"Connexion impossible, vérifiez le réseau."}
+ $("#loginBtn").disabled=false;$("#loginBtn").textContent="Se connecter"});
+$("#logout").addEventListener("click",()=>{if(unsub)unsub();unsub=null;seen=null;ORDERS=[];fb.au.signOut(fb.auth)});
+
+try{const t=localStorage.getItem("cmd-tab");if(TABS.some(x=>x[0]===t))tab=t}catch(e){}
+if(demo){
+ const T=todayStr(),add=n=>{const d=pd(T);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+ const ck=(nom,q)=>({id:nom,nom,categorie:"cookie",q,options:[],prixUnitaire:3.9});
+ ingest([
+  {id:"a7k2pq01",status:"nouvelle",client:{nom:"Julie Martin",tel:"06 12 34 56 78"},retrait:{type:"evenement",date:add(5),evenement:"Marché de Noël de Coubron",lieu:"Coubron (93)",heure:"11:30"},lignes:[ck("Pistache",3),ck("Praliné maison",3),{id:"latte",nom:"Latte",categorie:"chaud",q:1,options:["lait","sirop"],prixUnitaire:4.9}],cookies:{nombre:6,boites6:0,boites4:0,unites:6},total:28.3,note:"Sans noix pour le latte svp",createdAt:Date.now()-3.6e6},
+  {id:"b93hd02x",status:"acceptee",client:{nom:"Karim B.",tel:"07 98 76 54 32"},retrait:{type:"evenement",date:add(5),evenement:"Marché de Noël de Coubron",lieu:"Coubron (93)",heure:"15:00"},lignes:[ck("Kinder Bueno",3),ck("Cœur Nutella",3)],cookies:{nombre:6,boites6:0,boites4:0,unites:6},total:23.4,note:"",createdAt:Date.now()-8.6e7},
+  {id:"c55mm03z",status:"nouvelle",client:{nom:"Sophie L.",tel:"06 55 44 33 22"},retrait:{type:"livraison",date:add(9),evenement:"",lieu:"12 Rue de Paris 93470 Coubron (bât. B)",heure:"16:00",distanceKm:0.3},lignes:[ck("Framboise chocolat blanc",6),ck("Spéculoos",6)],cookies:{nombre:12,boites6:1,boites4:0,unites:6},total:43.4,note:"Pour un anniversaire de 10 ans, possible de mettre un petit mot ?",createdAt:Date.now()-6e5},
+  {id:"d10aa04y",status:"retiree",client:{nom:"Marc D.",tel:"06 00 11 22 33"},retrait:{type:"evenement",date:add(-2),evenement:"Marché de Chelles",lieu:"Chelles",heure:"10:00"},lignes:[ck("Forêt noire",6)],cookies:{nombre:6,boites6:0,boites4:0,unites:6},total:23.4,note:"",createdAt:Date.now()-3e8}
+ ]);$("#demoNote").hidden=false;$("#who").textContent="Démo";show("app");
+}else{
+ setStatusBar("Chargement…");
+ loadFb().then(f=>{fb=f;setStatusBar(navigator.onLine?"":"Hors connexion.");
+  fb.au.onAuthStateChanged(fb.auth,u=>{if(u){user=u.email||"";$("#who").textContent=user.split("@")[0];show("app");if(!unsub)listen()}else{user="";$("#who").textContent="";show("login");$("#em").focus()}})})
+ .catch(()=>{setStatusBar("Impossible de charger Firebase. Ouvrez cette page depuis son adresse GitHub, avec une connexion internet.");show("login");$("#loginBtn").disabled=true});
 }
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;renderTabs();renderGrid()});
-
-/* ----- panier ----- */
-let cart=[];try{cart=JSON.parse(localStorage.getItem("cc-cart")||"[]")}catch(e){cart=[]}
-const saveCart=()=>{try{localStorage.setItem("cc-cart",JSON.stringify(cart))}catch(e){}};
-function keyOf(id,opts){return id+"|"+opts.slice().sort().join(",")}
-function add(id,opts){const k=keyOf(id,opts);const l=cart.find(x=>x.k===k);if(l)l.q++;else cart.push({k,id,opts,q:1});saveCart();renderCount();}
-$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const id=b.dataset.add;
- const opts=[...document.querySelectorAll(`[data-for="${id}"]:checked`)].map(i=>i.dataset.opt);add(id,opts);
- b.textContent="Ajouté ✓";setTimeout(()=>b.textContent="Ajouter",1100);document.querySelectorAll(`[data-for="${id}"]`).forEach(i=>i.checked=false)});
-const findItem=id=>COOKIES.find(c=>c.id===id)||BOISSONS.find(b=>b.id===id);
-function unitPrice(l){const it=findItem(l.id);if(!it.cat)return PRIX_COOKIE;return it.p+l.opts.reduce((s,o)=>s+(SUPP[o]||0),0)}
-function cookieDeal(n){const best=[{c:0,b:[]}];for(let i=1;i<=n;i++){let o={c:best[i-1].c+PRIX_COOKIE,b:best[i-1].b};for(const x of BOITES)if(i>=x.n&&best[i-x.n].c+x.p<o.c-1e-9)o={c:best[i-x.n].c+x.p,b:[...best[i-x.n].b,x.n]};best[i]=o}
- const r=best[n];const boxed=r.b.reduce((s,x)=>s+x,0);return {total:r.c,boxes:r.b,singles:n-boxed,full:n*PRIX_COOKIE}}
-function totals(){const nC=cart.filter(l=>!findItem(l.id).cat).reduce((s,l)=>s+l.q,0);const deal=cookieDeal(nC);
- const drinks=cart.filter(l=>findItem(l.id).cat).reduce((s,l)=>s+unitPrice(l)*l.q,0);return {nC,deal,drinks,total:deal.total+drinks}}
-function renderCount(){$("#cartCount").textContent=cart.reduce((s,l)=>s+l.q,0)}
-function optText(l){return l.opts.map(o=>({lait:"lait végétal",sirop:"sirop",chantilly:"chantilly"}[o])).join(", ")}
-function boxText(d){const parts=[];const c6=d.boxes.filter(x=>x===6).length,c4=d.boxes.filter(x=>x===4).length;
- if(c6)parts.push(`${c6} boîte${c6>1?"s":""} de 6`);if(c4)parts.push(`${c4} boîte${c4>1?"s":""} de 4`);if(d.singles)parts.push(`${d.singles} cookie${d.singles>1?"s":""} à l'unité`);return parts.join(" + ")}
-
-let step="cart",lastMsg="";
-function renderDrawer(){const body=$("#dbody");
- if(!cart.length){body.innerHTML=`<div class="empty"><p>Votre panier est vide.</p><p>Choisissez vos cookies et vos boissons dans la carte.</p><button class="btn b-rasp" id="goMenu">Voir la carte</button></div>`;return}
- const t=totals();
- const lines=cart.map((l,i)=>{const it=findItem(l.id);return `<div class="line"><div><strong>${esc(it.nom)}</strong>${l.opts.length?`<small>${esc(optText(l))}</small>`:""}<small>${eur(unitPrice(l))} pièce</small></div><div class="qty"><button data-q="${i}" data-d="-1" aria-label="Retirer un">−</button><span>${l.q}</span><button data-q="${i}" data-d="1" aria-label="Ajouter un">+</button></div></div>`}).join("");
- const saved=t.deal.full-t.deal.total;
- const sum=`<div class="sum">${t.nC?`<div><span>${t.nC} cookie${t.nC>1?"s":""} : ${esc(boxText(t.deal))}</span><span>${eur(t.deal.total)}</span></div>`:""}${saved>0.001?`<div class="save"><span>Économie boîtes</span><span>−${eur(saved)}</span></div>`:""}${t.drinks?`<div><span>Boissons</span><span>${eur(t.drinks)}</span></div>`:""}<div class="tot"><span>Total</span><span>${eur(t.total)}</span></div></div>`;
- let need=0;if(t.deal.singles){for(let k=1;k<=3;k++)if(cookieDeal(t.nC+k).singles===0){need=k;break}}
- const hint=need?`<p class="note">Ajoutez ${need} cookie${need>1?"s":""} pour compléter une boîte et payer moins cher à l'unité.</p>`:"";
- const opts=upcoming.map((e,i)=>`<option value="e${i}">${esc(fmtDate(e.d))} · ${esc(e.nom)}</option>`).join("");
- let saved_={};try{saved_=JSON.parse(localStorage.getItem("cc-client")||"{}")}catch(e){}
- const form=`<form id="orderForm" novalidate><h3 style="font-size:20px;margin-top:14px">Retrait</h3>
-  <label for="f-where">Où récupérer votre commande</label><select id="f-where">${opts}<option value="autre">Autre date ou lieu (à préciser)</option></select>
-  <div id="otherBox" hidden><label for="f-date">Date souhaitée</label><input id="f-date" type="date"><label for="f-lieu">Lieu</label><input id="f-lieu" placeholder="Ville ou adresse"></div>
-  <label for="f-time">Heure de passage souhaitée</label><input id="f-time" type="time" step="900" value="${esc(saved_.time||"11:00")}">
-  <label for="f-name">Prénom et nom</label><input id="f-name" autocomplete="name" value="${esc(saved_.name||"")}">
-  <label for="f-phone">Téléphone</label><input id="f-phone" type="tel" autocomplete="tel" value="${esc(saved_.phone||"")}">
-  <label for="f-note">Précisions (allergies, lieu, message…)</label><textarea id="f-note" rows="3"></textarea>
-  <input id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-  <p class="err" id="err" role="alert"></p>
-  <div class="send"><button class="btn b-rasp" type="submit" id="submitBtn">Envoyer ma commande</button></div>
-  <p class="note">Paiement sur place au retrait, en espèces ou par carte.</p></form>`;
- body.innerHTML=step==="ok"?okView():step==="sent"?sentView():lines+sum+hint+form;
- openedAt=Date.now();
-}
-let openedAt=Date.now(),lastRef="";
-function okView(){return `<div class="empty" style="color:var(--ink)"><svg viewBox="-60 -60 120 120" width="96" height="96" aria-hidden="true"><circle r="54" fill="var(--rasp)"/><path d="M-22 2 l14 14 l30 -30" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
- <h3 style="font-size:24px;margin:14px 0 8px">Commande envoyée</h3><p>Numéro <strong>${esc(lastRef)}</strong>. Nous la confirmons par SMS très vite.</p><p class="note">Paiement sur place au retrait.</p><button class="btn b-rasp" id="goMenu">Revenir à la carte</button></div>`}
-function sentView(){const enc=encodeURIComponent(lastMsg);return `<h3 style="font-size:20px">L'envoi direct n'a pas fonctionné</h3><p>Votre commande n'a pas pu nous parvenir automatiquement (connexion coupée ?). Envoyez-la nous par l'un de ces moyens, elle est déjà rédigée.</p><div class="recap">${esc(lastMsg)}</div>
- <div class="send"><a class="btn b-rasp" href="https://wa.me/${CONTACT.whatsapp}?text=${enc}" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
- <a class="btn b-ghost" href="sms:${CONTACT.tel.replace(/\s/g,"")}?&body=${enc}">Envoyer par SMS au ${esc(CONTACT.tel)}</a>
- <a class="btn b-ghost" href="mailto:${CONTACT.email}?subject=${encodeURIComponent("Commande Charlie's Coffee")}&body=${enc}">Envoyer par e-mail</a>
- <button class="btn b-ghost" id="copyMsg" type="button">Copier le texte</button>
- <button class="btn" style="background:var(--kraft-lt);color:var(--ink)" id="backCart" type="button">Modifier la commande</button></div>
- <p class="note">Si un bouton ne s'ouvre pas, copiez le texte et envoyez-le au ${esc(CONTACT.tel)} ou à ${esc(CONTACT.email)}.</p>`}
-function buildMsg(){const t=totals();const w=$("#f-where").value;const where=w==="autre"?`Autre : ${$("#f-date").value?fmtDate($("#f-date").value):"date à définir"}${$("#f-lieu").value.trim()?", "+$("#f-lieu").value.trim():""}`:(()=>{const e=upcoming[+w.slice(1)];return `${fmtDate(e.d)} – ${e.nom}, ${e.lieu}`})();
- const items=cart.map(l=>{const it=findItem(l.id);return `• ${l.q} × ${it.nom}${l.opts.length?` (${optText(l)})`:""}`}).join("\n");
- return `Bonjour Charlie's Coffee ! Je souhaite commander :\n${items}\n${t.nC?`\nCookies : ${boxText(t.deal)}`:""}\nTotal : ${eur(t.total)}\n\nRetrait : ${where}, vers ${$("#f-time").value}\nNom : ${$("#f-name").value.trim()}\nTél : ${$("#f-phone").value.trim()}${$("#f-note").value.trim()?`\nPrécisions : ${$("#f-note").value.trim()}`:""}`}
-$("#dbody").addEventListener("click",e=>{const q=e.target.closest("[data-q]");
- if(q){const l=cart[+q.dataset.q];l.q+=+q.dataset.d;if(l.q<=0)cart.splice(+q.dataset.q,1);saveCart();renderCount();renderDrawer();return}
- if(e.target.id==="goMenu"){closeCart();location.hash="carte";return}
- if(e.target.id==="backCart"){step="cart";renderDrawer();return}
- if(e.target.id==="copyMsg"){navigator.clipboard.writeText(lastMsg).then(()=>e.target.textContent="Texte copié",()=>e.target.textContent="Copie impossible, sélectionnez le texte ci-dessus")}
-});
-$("#dbody").addEventListener("change",e=>{if(e.target.id==="f-where")$("#otherBox").hidden=e.target.value!=="autre"});
-
-/* ----- envoi vers Firebase + notification ntfy ----- */
-let fbDb=null,fbMod=null;
-async function getDb(){if(fbDb)return fbDb;const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
- const [a,f]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-firestore.js")]);
- fbMod=f;fbDb=f.getFirestore(a.initializeApp(FIREBASE));return fbDb}
-const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
-function buildOrder(){const t=totals();const w=$("#f-where").value;const ev=w==="autre"?null:upcoming[+w.slice(1)];
- return {source:"site",status:"nouvelle",
-  client:{nom:$("#f-name").value.trim().slice(0,80),tel:$("#f-phone").value.trim().slice(0,30)},
-  retrait:ev?{type:"evenement",date:ev.d,evenement:ev.nom,lieu:ev.lieu,heure:$("#f-time").value}:{type:"autre",date:$("#f-date").value||"",evenement:"",lieu:$("#f-lieu").value.trim().slice(0,120),heure:$("#f-time").value},
-  lignes:cart.map(l=>{const it=findItem(l.id);return {id:l.id,nom:it.nom,categorie:it.cat||"cookie",q:l.q,options:l.opts,prixUnitaire:+unitPrice(l).toFixed(2)}}),
-  cookies:{nombre:t.nC,boites4:t.deal.boxes.filter(x=>x===4).length,boites6:t.deal.boxes.filter(x=>x===6).length,unites:t.deal.singles,montant:+t.deal.total.toFixed(2)},
-  total:+t.total.toFixed(2),note:$("#f-note").value.trim().slice(0,500)}}
-function notify(o,ref){const quand=o.retrait.date?fmtDate(o.retrait.date):"date à définir";
- const n=o.lignes.reduce((s,l)=>s+l.q,0);
- fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:NTFY_TOPIC,title:`Nouvelle commande ${ref} · ${eur(o.total)}`,
-  message:`${o.client.nom.split(" ")[0]} · ${n} article${n>1?"s":""}\nRetrait ${quand} vers ${o.retrait.heure}${o.retrait.evenement?" · "+o.retrait.evenement:""}`,tags:["cookie"],priority:4})}).catch(()=>{})}
-
-$("#dbody").addEventListener("submit",async e=>{e.preventDefault();const name=$("#f-name").value.trim(),phone=$("#f-phone").value.trim();
- if(!name){$("#err").textContent="Indiquez votre nom pour qu'on reconnaisse votre commande.";$("#f-name").focus();return}
- if(phone.replace(/\D/g,"").length<9){$("#err").textContent="Indiquez un numéro de téléphone pour qu'on puisse confirmer.";$("#f-phone").focus();return}
- if($("#f-where").value==="autre"&&!$("#f-date").value){$("#err").textContent="Choisissez la date souhaitée.";$("#f-date").focus();return}
- if($("#f-web").value||Date.now()-openedAt<3000){$("#err").textContent="Vérifiez votre commande puis réessayez.";return}
- try{localStorage.setItem("cc-client",JSON.stringify({name,phone,time:$("#f-time").value}))}catch(x){}
- lastMsg=buildMsg();const order=buildOrder();const btn=$("#submitBtn");btn.disabled=true;btn.textContent="Envoi en cours…";
- try{const db=await withTimeout(getDb(),8000);
-  const ref=await withTimeout(fbMod.addDoc(fbMod.collection(db,"commandes"),{...order,createdAt:fbMod.serverTimestamp()}),10000);
-  lastRef="#"+ref.id.slice(0,6).toUpperCase();notify(order,lastRef);
-  cart=[];saveCart();renderCount();step="ok";
- }catch(err){step="sent"}
- renderDrawer();$("#dbody").scrollTop=0});
-function openCart(){step="cart";renderDrawer();document.body.classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#closeCart").focus()}
-function closeCart(){document.body.classList.remove("open");$("#drawer").setAttribute("aria-hidden","true")}
-$("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListener("click",closeCart);$("#scrim").addEventListener("click",closeCart);
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
-
-/* ----- agenda, photos, contact ----- */
-$("#agendaList").innerHTML=upcoming.length?upcoming.map(e=>{const d=pd(e.d);return `<li><div class="date">${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})}<small>${d.toLocaleDateString("fr-FR",{weekday:"long"})}</small></div><div><h3>${esc(e.nom)}</h3><p>${esc(e.lieu)} · ${esc(e.h)}</p></div><button class="btn b-ghost" data-pre>Commander pour ce jour</button></li>`}).join(""):`<li><div><h3>Prochaines dates bientôt en ligne</h3><p>Suivez-nous sur Instagram pour les annonces.</p></div></li>`;
-$("#agendaList").addEventListener("click",e=>{if(e.target.closest("[data-pre]")){location.hash="carte"}});
-const PH=[["La caravane au marché",COOKIES[0]],["Fournée du matin",COOKIES[5]],["Le latte maison",null]];
-$("#photos").innerHTML=PH.map(([t,c],i)=>`<div class="photo">${c?cookieSvg(c,i?40:58).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"'):cupSvg(BOISSONS[3]).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"')}<span>${esc(t)}</span></div>`).join("");
-$("#contactLine").innerHTML=`<a href="tel:${CONTACT.tel.replace(/\s/g,"")}">${esc(CONTACT.tel)}</a> · <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a> · <a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">Instagram @${esc(CONTACT.instagram)}</a>`;
-$("#quoteBtn").href=`mailto:${CONTACT.email}?subject=${encodeURIComponent("Demande de devis événement")}&body=${encodeURIComponent("Bonjour,\n\nDate :\nLieu :\nNombre d'invités :\nType d'événement :\n\nMerci !")}`;
-
-renderTabs();renderGrid();renderCount();
 }
 </script>
 </body>
