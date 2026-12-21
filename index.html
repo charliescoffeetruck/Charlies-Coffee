@@ -493,7 +493,7 @@ async function searchAddr(q){const s=++acSeq;
  catch(e){if(s!==acSeq)return;F.geoState="down";acRes=[]}
  const ul=$("#acList");if(!ul)return;ul.innerHTML=acRes.map((a,i)=>`<li><button type="button" data-ac="${i}"><span>${esc(a.label)}</span><small class="${inZone(a)?"in":"out"}">${inZone(a)?"livrable":"hors zone"}</small></button></li>`).join("");ul.hidden=!acRes.length;geoMsg()}
 function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
- if(!cart.length){body.innerHTML=`<div class="empty"><p>Votre panier est vide.</p><p>Choisissez vos cookies et vos boissons dans la carte.</p><button class="btn b-rasp" id="goMenu">Voir la carte</button></div>`;return}
+ if(!cart.length&&step!=="ok"){body.innerHTML=`<div class="empty"><p>Votre panier est vide.</p><p>Choisissez vos cookies et vos boissons dans la carte.</p><button class="btn b-rasp" id="goMenu">Voir la carte</button></div>`;return}
  const t=totals();
  const lines=cart.map((l,i)=>{const it=findItem(l.id);return `<div class="line"><div><strong>${esc(it.nom)}</strong>${l.opts.length?`<small>${esc(optText(l))}</small>`:""}<small>${eur(unitPrice(l))} pièce</small></div><div class="qty"><button data-q="${i}" data-d="-1" aria-label="Retirer un ${esc(it.nom)}">−</button><span aria-label="Quantité">${l.q}</span><button data-q="${i}" data-d="1" aria-label="Ajouter un ${esc(it.nom)}">+</button></div></div>`}).join("");
  const saved=t.deal.full-t.deal.total;
@@ -532,12 +532,12 @@ function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
   <div class="send"><button class="btn b-rasp" type="submit" id="submitBtn">Commander avec obligation de paiement</button></div>
   <p class="note">Paiement à la remise, en espèces ou par carte. Commande confirmée par SMS. Annulation gratuite jusqu'à 48 h avant. Vos coordonnées servent uniquement à traiter votre commande : <a href="#confidentialite">confidentialité</a>.</p></form>`;
  body.innerHTML=step==="ok"?okView():step==="sent"?sentView():lines+sum+hint+form;
- if(step==="cart"){const w=$("#f-where");if(w&&F.where&&[...w.options].some(o=>o.value===F.where))w.value=F.where;geoMsg()}
+ if(step==="cart"){const w=$("#f-where");if(w){if(F.picked&&F.where&&[...w.options].some(o=>o.value===F.where))w.value=F.where;F.where=w.value;$("#otherBox").hidden=w.value!=="autre"}geoMsg()}
  openedAt=Date.now();
 }
 let openedAt=Date.now(),lastRef="";
 function okView(){return `<div class="empty" style="color:var(--ink)"><svg viewBox="-60 -60 120 120" width="96" height="96" aria-hidden="true"><circle r="54" fill="var(--rasp)"/><path d="M-22 2 l14 14 l30 -30" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
- <h3 style="font-size:24px;margin:14px 0 8px">Commande envoyée</h3><p>Numéro <strong>${esc(lastRef)}</strong>. Nous la confirmons par SMS très vite.</p><p class="note">Paiement sur place au retrait.</p><button class="btn b-rasp" id="goMenu">Revenir à la carte</button></div>`}
+ <h3 style="font-size:24px;margin:14px 0 8px">Commande envoyée</h3><p>Numéro <strong>${esc(lastRef)}</strong>. Nous la confirmons par SMS très vite.</p><p class="note">${F.mode==="livraison"?"Paiement à la livraison.":"Paiement sur place au retrait."}</p><button class="btn b-rasp" id="goMenu">Revenir à la carte</button></div>`}
 function sentView(){const enc=encodeURIComponent(lastMsg);return `<h3 style="font-size:20px">L'envoi direct n'a pas fonctionné</h3><p>Votre commande n'a pas pu nous parvenir automatiquement (connexion coupée ?). Envoyez-la nous par l'un de ces moyens, elle est déjà rédigée.</p><div class="recap">${esc(lastMsg)}</div>
  <div class="send"><a class="btn b-rasp" href="https://wa.me/${CONTACT.whatsapp}?text=${enc}" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
  <a class="btn b-ghost" href="sms:${CONTACT.tel.replace(/\s/g,"")}?&body=${enc}">Envoyer par SMS au ${esc(CONTACT.tel)}</a>
@@ -554,7 +554,7 @@ $("#dbody").addEventListener("click",e=>{const q=e.target.closest("[data-q]");
  if(e.target.id==="backCart"){step="cart";renderDrawer();return}
  if(e.target.id==="copyMsg"){navigator.clipboard.writeText(lastMsg).then(()=>e.target.textContent="Texte copié",()=>e.target.textContent="Copie impossible, sélectionnez le texte ci-dessus")}
 });
-$("#dbody").addEventListener("change",e=>{if(e.target.id==="f-where"){F.where=e.target.value;$("#otherBox").hidden=e.target.value!=="autre"}
+$("#dbody").addEventListener("change",e=>{if(e.target.id==="f-where"){F.where=e.target.value;F.picked=true;$("#otherBox").hidden=e.target.value!=="autre"}
  if(e.target.name==="mode"){F.mode=e.target.value;const l=F.mode==="livraison";$("#boxLiv").hidden=!l;$("#boxRetrait").hidden=l;$("#timeLbl").textContent=l?"Heure de livraison souhaitée":"Heure de passage souhaitée";$("#err").textContent="";if(l)geoMsg()}});
 $("#dbody").addEventListener("input",e=>{if(e.target.id!=="f-addr")return;F.addr=e.target.value;geoMsg();clearTimeout(acTimer);const q=F.addr.trim();
  if(q.length<4){const ul=$("#acList");if(ul)ul.hidden=true;return}acTimer=setTimeout(()=>searchAddr(q),280)});
@@ -611,7 +611,7 @@ renderAgenda();
 fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/site/agenda`).then(r=>r.ok?r.json():r.status===404?{fields:{}}:Promise.reject(r.status)).then(j=>{
  const v=(((j.fields||{}).events||{}).arrayValue||{}).values||[];const sv=(f,k)=>String(((f[k]||{}).stringValue)||"");
  setAgenda(v.map(x=>(x.mapValue||{}).fields||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(sv(f,"d"))).map(f=>({d:sv(f,"d"),nom:sv(f,"n")||"Marché",lieu:sv(f,"l"),h:sv(f,"h")})))}).catch(()=>setAgenda([]));
-$("#agendaList").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){F.mode="retrait";F.where="e"+b.dataset.pre;location.hash="carte"}});
+$("#agendaList").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){F.mode="retrait";F.where="e"+b.dataset.pre;F.picked=true;location.hash="carte"}});
 const PH=[["La caravane au marché",COOKIES[0]],["Fournée du matin",COOKIES[5]],["Le latte maison",null]];
 if($("#photos"))$("#photos").innerHTML=PH.map(([t,c],i)=>`<div class="photo">${c?cookieSvg(c,i?40:58).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"'):cupSvg(BOISSONS[3]).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"')}<span>${esc(t)}</span></div>`).join("");
 $("#contactLine").innerHTML=`<a href="tel:${CONTACT.tel.replace(/\s/g,"")}">${esc(CONTACT.tel)}</a> · <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a> · <a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">Instagram @${esc(CONTACT.instagram)}</a>`;
