@@ -343,10 +343,11 @@ footer a{color:#fff}.flinks{display:flex;flex-wrap:wrap;gap:8px 18px;flex-basis:
 .line small{color:var(--soft);font-size:13px;display:block}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
 .qty span{min-width:22px;text-align:center;font-weight:700}
-.sum{padding:12px 0}.sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.sum span:last-child{white-space:nowrap}.sum .tot{font-weight:800;font-size:20px;border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
+.sum{padding:12px 0}.sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.sum div>span:first-child{min-width:0}.sum div>span:last-child{white-space:nowrap;flex:none}.sum .tot{font-weight:800;font-size:20px;border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
 .save{color:var(--rasp);font-weight:600}
 form label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
 form input,form select,form textarea{width:100%;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+@media(prefers-color-scheme:dark){.err{color:#ff8fab!important}}
 .err{color:var(--rasp);font-size:14px;min-height:20px;margin:8px 0}
 .send{display:grid;gap:10px;margin-top:6px}
 .empty{text-align:center;padding:40px 10px;color:var(--soft)}
@@ -375,6 +376,8 @@ form input,form select,form textarea{width:100%;font:16px system-ui,-apple-syste
 const CONTACT={whatsapp:"33645120430",tel:"06 45 12 04 30",email:"charlies.coffeetruck@gmail.com",instagram:"charlies_coffeetruck"};
 const FIREBASE={apiKey:"AIzaSyBhg89CS9guqFGz7EFJ_idvFtdAP_Nv2-o",authDomain:"charlies-coffee-8dced.firebaseapp.com",projectId:"charlies-coffee-8dced",storageBucket:"charlies-coffee-8dced.firebasestorage.app",messagingSenderId:"497741828794",appId:"1:497741828794:web:4ea9df3141a0b848452883"};
 const FB_VER="11.0.2", NTFY_TOPIC="charlies-cmd-b9a1467f7444";
+/* Commande au plus tard 48 h avant : première date possible = surlendemain */
+const DELAI_JOURS=2;
 const MIN_COOKIES=6,HOME={lat:48.91556,lon:2.57722};
 /* Communes livrées gratuitement (nom + département, pour éviter les homonymes comme Le Pin) */
 const COMMUNES=[["Courtry","77"],["Coubron","93"],["Vaujours","93"],["Montfermeil","93"],["Clichy-sous-Bois","93"],["Livry-Gargan","93"],["Le Pin","77"],["Chelles","77"],["Sevran","93"],["Villeparisis","77"],["Le Raincy","93"],["Gagny","93"]];
@@ -443,7 +446,7 @@ const OPT_LABEL={lait:"Lait végétal",sirop:`Sirop vanille ou caramel (+${eur(S
 function renderGrid(){
  if(tab==="cookies"){
   $("#grid").innerHTML=COOKIES.map(c=>`<article class="item">${cookieVis(c)}<h3>${esc(c.nom)}</h3><p>${esc(c.desc)}</p><p class="alg">Allergènes : ${esc(alList(c))}</p><div class="row"><span class="price">${eur(PRIX_COOKIE)}</span><button class="add" data-add="${c.id}" aria-label="Ajouter un cookie ${esc(c.nom)} au panier">Ajouter</button></div></article>`).join("");
-  $("#menuNote").textContent="Commande en ligne dès 6 cookies, goûts mélangés. À partir de la 2e boîte, la boîte de 6 passe à 20 € et la boîte de 4 à 14 €, calculé automatiquement dans le panier. Goûts selon disponibilité.";
+  $("#menuNote").textContent=`Commande en ligne dès ${MIN_COOKIES} cookies, goûts mélangés : ${[6,10,12].map(n=>n+" pour "+String(cookieDeal(n).total).replace(".",",")+" €").join(", ")}. Le meilleur prix est calculé dans le panier. Goûts selon disponibilité.`;
  }else{
   $("#grid").innerHTML=BOISSONS.filter(b=>b.cat===tab).map(b=>`<article class="item">${cupSvg(b)}<h3>${esc(b.nom)}</h3><p>${esc(b.desc)}</p>${b.big?`<span class="tag">Aussi en 1 L, 3 L et 5 L pour vos événements</span>`:""}<div class="row"><span class="price">${eur(b.p)}</span><a class="onsite" href="#evenements">Sur place et en privatisation</a></div></article>`).join("");
   $("#menuNote").textContent=(tab==="noel"?"Boissons de saison, pendant les fêtes. ":"")+"Les boissons ne se commandent pas en ligne : retrouvez-les sur nos marchés, ou lors d'une privatisation de la caravane.";
@@ -476,7 +479,18 @@ function boxText(d){const parts=[];const c6=d.boxes.filter(x=>x===6).length,c4=d
 
 let step="cart",lastMsg="";
 let F={mode:"retrait",where:"",geo:null,geoState:""};
-const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+const minISO=()=>{const t=new Date();t.setDate(t.getDate()+DELAI_JOURS);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+const orderable=e=>e.d>=minISO();
+/* Créneaux de 30 min : horaires du marché s'ils sont connus, sinon 8 h - 20 h */
+function slotsFor(w){let a=480,b=1200;const e=F.mode!=="livraison"&&/^e\d+$/.test(w||"")?upcoming[+w.slice(1)]:null;
+ if(e){const m=[...String(e.h||"").matchAll(/(\d{1,2})\s*[h:]\s*(\d{2})?/gi)].map(x=>+x[1]*60+ +(x[2]||0));if(m.length>=2){a=m[0];b=m[m.length-1];if(b<=a)b=1440}}
+ const r=[];for(let t=a;t<b;t+=30)r.push(String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"));return r}
+const fmtH=t=>{const[h,m]=t.split(":");return +h+" h"+(m==="00"?"":" "+m)};
+function fillTime(){const el=$("#f-time");if(!el)return;const L=slotsFor(F.where);if(!L.includes(F.time))F.time="";el.innerHTML=`<option value="">Choisir une heure</option>`+L.map(t=>`<option value="${t}"${t===F.time?" selected":""}>${fmtH(t)}</option>`).join("")}
+const telOk=v=>{const t=v.replace(/[\s.\-()]/g,"");return /^(?:\+33|0033|0)[1-9]\d{8}$/.test(t)||/^\+(?!33)\d{8,15}$/.test(t)};
+/* Une erreur sous chaque champ concerné */
+function fieldErr(id,msg){const el=$("#"+id);if(!el)return;let p=$("#"+id+"-e");if(!msg){if(p)p.remove();el.removeAttribute("aria-invalid");el.removeAttribute("aria-errormessage");return}
+ if(!p){p=document.createElement("p");p.className="err";p.id=id+"-e";(el.closest(".chk")||el.closest(".ac")||el).insertAdjacentElement("afterend",p)}p.textContent=msg;el.setAttribute("aria-invalid","true");el.setAttribute("aria-errormessage",p.id)}
 function readForm(){const v=id=>{const e=$("#"+id);return e?e.value:undefined};const m=document.querySelector('input[name="mode"]:checked');if(m)F.mode=m.value;
  [["where","f-where"],["date","f-date"],["lieu","f-lieu"],["addr","f-addr"],["comp","f-comp"],["ldate","f-ldate"],["time","f-time"],["name","f-name"],["phone","f-phone"],["note","f-note"]].forEach(([k,id])=>{const x=v(id);if(x!==undefined)F[k]=x});const c1=$("#f-cgv"),c2=$("#f-remember");if(c1)F.cgv=c1.checked;if(c2)F.remember=c2.checked}
 const distKm=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon),h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -484,6 +498,7 @@ const fmtKm=k=>k.toFixed(1).replace(".",",")+" km";
 function geoMsg(){const el=$("#geoMsg");if(!el)return;let t="",c="";const g=F.geo;
  if(g&&g.label===F.addr&&"city" in g){if(inZone(g)){t=`✓ ${g.city} : livraison offerte.`+(g.type!=="housenumber"?" Pensez à indiquer le numéro de rue.":"");c="ok"}else{t=`✗ ${g.city?g.city+(g.cp?" ("+g.cp+")":""):"Cette commune"} ne fait pas partie de nos communes de livraison. Choisissez le retrait sur un marché.`;c="ko"}}
  else if(F.geoState==="down"&&(F.addr||"").trim()){t="La vérification d'adresse est indisponible : nous confirmerons la zone de livraison par SMS.";c="wait"}
+ else if(F.geoState==="none"&&(F.addr||"").trim()){t="Adresse introuvable. Vérifiez-la, ou continuez : nous confirmerons la zone de livraison par SMS.";c="wait"}
  else if((F.addr||"").trim().length>=4){t="Choisissez votre adresse dans la liste proposée.";c="wait"}
  el.textContent=t;el.className="geo "+c}
 let acSeq=0,acTimer=null,acRes=[];
@@ -491,18 +506,19 @@ async function searchAddr(q){const s=++acSeq;
  try{const r=await fetch(`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&limit=5&autocomplete=1&lat=${HOME.lat}&lon=${HOME.lon}`);if(!r.ok)throw 0;const j=await r.json();if(s!==acSeq)return;
   F.geoState="";acRes=(j.features||[]).filter(f=>f.geometry&&f.properties).map(f=>{const lat=f.geometry.coordinates[1],lon=f.geometry.coordinates[0];return{label:String(f.properties.label||""),type:f.properties.type,city:String(f.properties.city||""),cp:String(f.properties.postcode||""),lat,lon,km:distKm(HOME,{lat,lon})}})}
  catch(e){if(s!==acSeq)return;F.geoState="down";acRes=[]}
+ if(F.geoState===""&&!acRes.length)F.geoState="none";
  const ul=$("#acList");if(!ul)return;ul.innerHTML=acRes.map((a,i)=>`<li><button type="button" data-ac="${i}"><span>${esc(a.label)}</span><small class="${inZone(a)?"in":"out"}">${inZone(a)?"livrable":"hors zone"}</small></button></li>`).join("");ul.hidden=!acRes.length;geoMsg()}
 function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
- if(!cart.length&&step!=="ok"){body.innerHTML=`<div class="empty"><p>Votre panier est vide.</p><p>Choisissez vos cookies et vos boissons dans la carte.</p><button class="btn b-rasp" id="goMenu">Voir la carte</button></div>`;return}
+ if(!cart.length&&step!=="ok"){body.innerHTML=`<div class="empty"><p>Votre panier est vide.</p><p>Choisissez vos cookies dans la carte, à partir de ${MIN_COOKIES}.</p><button class="btn b-rasp" id="goMenu">Voir la carte</button></div>`;return}
  const t=totals();
  const lines=cart.map((l,i)=>{const it=findItem(l.id);return `<div class="line"><div><strong>${esc(it.nom)}</strong>${l.opts.length?`<small>${esc(optText(l))}</small>`:""}<small>${eur(unitPrice(l))} pièce</small></div><div class="qty"><button data-q="${i}" data-d="-1" aria-label="Retirer un ${esc(it.nom)}">−</button><span aria-label="Quantité">${l.q}</span><button data-q="${i}" data-d="1" aria-label="Ajouter un ${esc(it.nom)}">+</button></div></div>`}).join("");
  const saved=t.deal.full-t.deal.total;
- const sum=`<div class="sum">${t.nC?`<div><span>${t.nC} cookie${t.nC>1?"s":""} : ${esc(boxText(t.deal))}</span><span>${eur(t.deal.total)}</span></div>`:""}${saved>0.001?`<div class="save"><span>Économie boîtes</span><span>−${eur(saved)}</span></div>`:""}${t.drinks?`<div><span>Boissons</span><span>${eur(t.drinks)}</span></div>`:""}<div class="tot"><span>Total</span><span>${eur(t.total)}</span></div></div>`;
+ const sum=`<div class="sum">${t.nC?`<div><span>${t.nC} cookie${t.nC>1?"s":""} à ${eur(PRIX_COOKIE)}</span><span>${eur(t.deal.full)}</span></div>`:""}${saved>0.001?`<div class="save"><span>Tarif boîtes (${esc(boxText(t.deal))})</span><span>−${eur(saved)}</span></div>`:""}${t.drinks?`<div><span>Boissons</span><span>${eur(t.drinks)}</span></div>`:""}<div class="tot"><span>Total</span><span>${eur(t.total)}</span></div></div>`;
  let need=0;if(!t.deal.below&&t.deal.singles){for(let k=1;k<=3;k++)if(cookieDeal(t.nC+k).singles===0){need=k;break}}
- const hint=t.nC<MIN_COOKIES?`<p class="minwarn">Minimum ${MIN_COOKIES} cookies par commande : ajoutez-en encore ${MIN_COOKIES-t.nC}.</p>`:need?`<p class="note">Ajoutez ${need} cookie${need>1?"s":""} pour compléter une boîte et payer moins cher.</p>`:t.nC===MIN_COOKIES?`<p class="note">À partir de la 2e boîte, les cookies sont moins chers : 6 de plus pour 20 €, ou 4 pour 14 €.</p>`:"";
- const opts=upcoming.map((e,i)=>`<option value="e${i}">${esc(fmtDate(e.d))} · ${esc(e.nom)}</option>`).join("");
+ const hint=t.nC<MIN_COOKIES?`<p class="minwarn">Minimum ${MIN_COOKIES} cookies par commande : ajoutez-en encore ${MIN_COOKIES-t.nC}.</p>`:need?`<p class="note">${need} cookie${need>1?"s":""} de plus pour ${eur(cookieDeal(t.nC+need).total-t.deal.total)} au lieu de ${eur(need*PRIX_COOKIE)}, en complétant la boîte.</p>`:t.nC===MIN_COOKIES?`<p class="note">À partir de la 2e boîte, les cookies sont moins chers : 6 de plus pour 20 €, ou 4 pour 14 €.</p>`:"";
+ const opts=upcoming.map((e,i)=>orderable(e)?`<option value="e${i}">${esc(fmtDate(e.d))} · ${esc(e.nom)}</option>`:"").join("");
  let saved_={};try{saved_=JSON.parse(localStorage.getItem("cc-client")||"{}")}catch(e){}
- if(F.name==null){F.remember=!!saved_.name;F.name=saved_.name||"";F.phone=saved_.phone||"";F.time=saved_.time||"11:00";F.addr=saved_.addr||"";F.comp=saved_.comp||"";if(saved_.geo)F.geo=saved_.geo}
+ if(F.name==null){F.remember=!!saved_.name;F.name=saved_.name||"";F.phone=saved_.phone||"";F.time=saved_.time||"";F.addr=saved_.addr||"";F.comp=saved_.comp||"";if(saved_.geo)F.geo=saved_.geo}
  const liv=F.mode==="livraison";
  const form=`<form id="orderForm" novalidate><h3 style="font-size:20px;margin-top:14px">Retrait ou livraison</h3>
   <div class="modes" role="radiogroup" aria-label="Mode de réception">
@@ -511,7 +527,7 @@ function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
   </div>
   <div id="boxRetrait" ${liv?"hidden":""}>
    <label for="f-where">Où récupérer votre commande</label><select id="f-where">${opts}<option value="autre">Autre date ou lieu (à préciser)</option></select>
-   <div id="otherBox" ${F.where==="autre"?"":"hidden"}><label for="f-date">Date souhaitée</label><input id="f-date" type="date" min="${todayISO()}" value="${esc(F.date||"")}"><label for="f-lieu">Lieu</label><input id="f-lieu" placeholder="Ville ou adresse" value="${esc(F.lieu||"")}"></div>
+   <div id="otherBox" ${F.where==="autre"?"":"hidden"}><label for="f-date">Date souhaitée</label><input id="f-date" type="date" min="${minISO()}" aria-describedby="delaiNote" value="${esc(F.date||"")}"><label for="f-lieu">Lieu</label><input id="f-lieu" placeholder="Ville ou adresse" value="${esc(F.lieu||"")}"></div>
   </div>
   <div id="boxLiv" ${liv?"":"hidden"}>
    <p class="note" style="margin:10px 0 0">Livraison offerte à ${COMMUNES_TXT}.</p>
@@ -519,9 +535,9 @@ function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
    <div class="ac"><input id="f-addr" autocomplete="off" autocapitalize="off" placeholder="N° et rue, ville" value="${esc(F.addr||"")}" aria-describedby="geoMsg"><ul id="acList" class="aclist" hidden></ul></div>
    <p class="geo" id="geoMsg"></p>
    <label for="f-comp">Complément (bâtiment, étage, code)</label><input id="f-comp" value="${esc(F.comp||"")}">
-   <label for="f-ldate">Date de livraison</label><input id="f-ldate" type="date" min="${todayISO()}" value="${esc(F.ldate||"")}">
+   <label for="f-ldate">Date de livraison</label><input id="f-ldate" type="date" min="${minISO()}" aria-describedby="delaiNote" value="${esc(F.ldate||"")}">
   </div>
-  <label for="f-time" id="timeLbl">${liv?"Heure de livraison souhaitée":"Heure de passage souhaitée"}</label><input id="f-time" type="time" step="900" value="${esc(F.time||"11:00")}">
+  <label for="f-time" id="timeLbl">${liv?"Heure de livraison souhaitée":"Heure de passage souhaitée"}</label><select id="f-time"></select><p class="note" id="delaiNote" style="margin-top:6px">Commande au plus tard 48 h avant : première date possible le ${esc(fmtDate(minISO()))}. Plus pressé ? Appelez-nous au <a href="tel:${CONTACT.tel.replace(/\s/g,"")}">${esc(CONTACT.tel)}</a>.</p>
   <label for="f-name">Prénom et nom</label><input id="f-name" autocomplete="name" value="${esc(F.name||"")}">
   <label for="f-phone">Téléphone</label><input id="f-phone" type="tel" autocomplete="tel" value="${esc(F.phone||"")}">
   <label for="f-note">Message (facultatif)</label><textarea id="f-note" rows="3" aria-describedby="noteHint">${esc(F.note||"")}</textarea><p class="note" id="noteHint" style="margin-top:4px">N'y indiquez pas d'information de santé. Allergie ? Consultez les <a href="#allergenes">allergènes</a> ou appelez-nous.</p>
@@ -532,12 +548,11 @@ function renderDrawer(){const body=$("#dbody");if($("#orderForm"))readForm();
   <div class="send"><button class="btn b-rasp" type="submit" id="submitBtn">Commander avec obligation de paiement</button></div>
   <p class="note">Paiement à la remise, en espèces ou par carte. Commande confirmée par SMS. Annulation gratuite jusqu'à 48 h avant. Vos coordonnées servent uniquement à traiter votre commande : <a href="#confidentialite">confidentialité</a>.</p></form>`;
  body.innerHTML=step==="ok"?okView():step==="sent"?sentView():lines+sum+hint+form;
- if(step==="cart"){const w=$("#f-where");if(w){if(F.picked&&F.where&&[...w.options].some(o=>o.value===F.where))w.value=F.where;F.where=w.value;$("#otherBox").hidden=w.value!=="autre"}geoMsg()}
- openedAt=Date.now();
+ if(step==="cart"){const w=$("#f-where");if(w){if(F.picked&&F.where&&[...w.options].some(o=>o.value===F.where))w.value=F.where;F.where=w.value;$("#otherBox").hidden=w.value!=="autre";fillTime()}geoMsg()}
 }
-let openedAt=Date.now(),lastRef="";
+let openedAt=Date.now(),lastRef="",lastRecap="";
 function okView(){return `<div class="empty" style="color:var(--ink)"><svg viewBox="-60 -60 120 120" width="96" height="96" aria-hidden="true"><circle r="54" fill="var(--rasp)"/><path d="M-22 2 l14 14 l30 -30" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
- <h3 style="font-size:24px;margin:14px 0 8px">Commande envoyée</h3><p>Numéro <strong>${esc(lastRef)}</strong>. Nous la confirmons par SMS très vite.</p><p class="note">${F.mode==="livraison"?"Paiement à la livraison.":"Paiement sur place au retrait."}</p><button class="btn b-rasp" id="goMenu">Revenir à la carte</button></div>`}
+ <h3 style="font-size:24px;margin:14px 0 8px">Commande envoyée</h3><p>Numéro <strong>${esc(lastRef)}</strong>. Nous la confirmons par SMS très vite.</p><p>${esc(lastRecap)}</p><p class="note">${F.mode==="livraison"?"Paiement à la livraison.":"Paiement sur place au retrait."}</p><button class="btn b-rasp" id="goMenu">Revenir à la carte</button></div>`}
 function sentView(){const enc=encodeURIComponent(lastMsg);return `<h3 style="font-size:20px">L'envoi direct n'a pas fonctionné</h3><p>Votre commande n'a pas pu nous parvenir automatiquement (connexion coupée ?). Envoyez-la nous par l'un de ces moyens, elle est déjà rédigée.</p><div class="recap">${esc(lastMsg)}</div>
  <div class="send"><a class="btn b-rasp" href="https://wa.me/${CONTACT.whatsapp}?text=${enc}" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
  <a class="btn b-ghost" href="sms:${CONTACT.tel.replace(/\s/g,"")}?&body=${enc}">Envoyer par SMS au ${esc(CONTACT.tel)}</a>
@@ -554,9 +569,10 @@ $("#dbody").addEventListener("click",e=>{const q=e.target.closest("[data-q]");
  if(e.target.id==="backCart"){step="cart";renderDrawer();return}
  if(e.target.id==="copyMsg"){navigator.clipboard.writeText(lastMsg).then(()=>e.target.textContent="Texte copié",()=>e.target.textContent="Copie impossible, sélectionnez le texte ci-dessus")}
 });
-$("#dbody").addEventListener("change",e=>{if(e.target.id==="f-where"){F.where=e.target.value;F.picked=true;$("#otherBox").hidden=e.target.value!=="autre"}
- if(e.target.name==="mode"){F.mode=e.target.value;const l=F.mode==="livraison";$("#boxLiv").hidden=!l;$("#boxRetrait").hidden=l;$("#timeLbl").textContent=l?"Heure de livraison souhaitée":"Heure de passage souhaitée";$("#err").textContent="";if(l)geoMsg()}});
-$("#dbody").addEventListener("input",e=>{if(e.target.id!=="f-addr")return;F.addr=e.target.value;geoMsg();clearTimeout(acTimer);const q=F.addr.trim();
+$("#dbody").addEventListener("change",e=>{if(e.target.id==="f-where"){F.where=e.target.value;F.picked=true;$("#otherBox").hidden=e.target.value!=="autre";F.time=($("#f-time")||{}).value||"";fillTime()}
+ if(/^f-/.test(e.target.id))fieldErr(e.target.id,"");
+ if(e.target.name==="mode"){F.mode=e.target.value;const l=F.mode==="livraison";$("#boxLiv").hidden=!l;$("#boxRetrait").hidden=l;$("#timeLbl").textContent=l?"Heure de livraison souhaitée":"Heure de passage souhaitée";$("#err").textContent="";F.time=($("#f-time")||{}).value||"";fillTime();if(l)geoMsg()}});
+$("#dbody").addEventListener("input",e=>{if(/^f-/.test(e.target.id))fieldErr(e.target.id,"");if(e.target.id!=="f-addr")return;F.addr=e.target.value;if(F.geoState==="none")F.geoState="";geoMsg();clearTimeout(acTimer);const q=F.addr.trim();
  if(q.length<4){const ul=$("#acList");if(ul)ul.hidden=true;return}acTimer=setTimeout(()=>searchAddr(q),280)});
 $("#dbody").addEventListener("click",e=>{const b=e.target.closest("[data-ac]");if(!b)return;const a=acRes[+b.dataset.ac];if(!a)return;F.geo=a;F.addr=a.label;$("#f-addr").value=a.label;$("#acList").hidden=true;geoMsg();
  if(inZone(a)&&a.type!=="housenumber")$("#f-addr").focus()});
@@ -578,40 +594,47 @@ function notify(o,ref){const n=o.lignes.reduce((s,l)=>s+l.q,0);
  fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:NTFY_TOPIC,title:`Nouvelle commande ${ref} · ${eur(o.total)}`,message:`${n} cookie${n>1?"s":""} · ${o.retrait.type==="livraison"?"livraison":"retrait"} le ${o.retrait.date||"date à définir"}`,tags:["cookie"],priority:4})}).catch(()=>{})}
 
 $("#dbody").addEventListener("submit",async e=>{e.preventDefault();const name=$("#f-name").value.trim(),phone=$("#f-phone").value.trim();
- if(!name){$("#err").textContent="Indiquez votre nom pour qu'on reconnaisse votre commande.";$("#f-name").focus();return}
- if(phone.replace(/\D/g,"").length<9){$("#err").textContent="Indiquez un numéro de téléphone pour qu'on puisse confirmer.";$("#f-phone").focus();return}
- readForm();if(!F.cgv){$("#err").textContent="Pour commander, acceptez les conditions générales de vente.";$("#f-cgv").focus();return}
+ readForm();const E=[],bad=(id,m)=>E.push([id,m]),liv=F.mode==="livraison",wv=$("#f-where").value;
+ ["f-date","f-lieu","f-addr","f-ldate","f-time","f-name","f-phone","f-cgv"].forEach(id=>fieldErr(id,""));$("#err").textContent="";
+ const chkDate=(id,v)=>{if(!v)bad(id,liv?"Choisissez la date de livraison.":"Choisissez la date souhaitée.");else if(v<minISO())bad(id,`Première date possible : ${fmtDate(minISO())}.`)};
  if(totals().nC<MIN_COOKIES){$("#err").textContent=`Minimum ${MIN_COOKIES} cookies par commande.`;return}
- if(F.mode==="livraison"){const g=F.geo&&F.geo.label===F.addr&&"city" in F.geo?F.geo:null;
-  if(!(F.addr||"").trim()){$("#err").textContent="Indiquez votre adresse de livraison.";$("#f-addr").focus();return}
-  if(!g&&F.geoState!=="down"){$("#err").textContent="Choisissez votre adresse dans la liste proposée, pour vérifier la zone de livraison.";$("#f-addr").focus();return}
-  if(g&&!inZone(g)){$("#err").textContent=`Nous livrons uniquement à ${COMMUNES_TXT}. Choisissez le retrait sur un marché.`;return}
-  if(!F.ldate){$("#err").textContent="Choisissez la date de livraison.";$("#f-ldate").focus();return}}
- else if($("#f-where").value==="autre"&&!$("#f-date").value){$("#err").textContent="Choisissez la date souhaitée.";$("#f-date").focus();return}
+ if(liv){const g=F.geo&&F.geo.label===F.addr&&"city" in F.geo?F.geo:null;
+  if(!(F.addr||"").trim())bad("f-addr","Indiquez votre adresse de livraison.");
+  else if(!g&&!["down","none"].includes(F.geoState))bad("f-addr","Choisissez votre adresse dans la liste proposée, pour vérifier la zone de livraison.");
+  else if(g&&!inZone(g))bad("f-addr",`Nous livrons uniquement à ${COMMUNES_TXT}. Choisissez le retrait sur un marché.`);
+  chkDate("f-ldate",F.ldate)}
+ else if(wv==="autre"){chkDate("f-date",$("#f-date").value);if(!$("#f-lieu").value.trim())bad("f-lieu","Indiquez une ville ou une adresse, ou « à convenir ».")}
+ else if(!upcoming[+wv.slice(1)]||!orderable(upcoming[+wv.slice(1)])){renderDrawer();$("#err").textContent="Cette date n'est plus disponible, choisissez-en une autre.";return}
+ if(!$("#f-time").value)bad("f-time","Choisissez une heure.");
+ if(!name)bad("f-name","Indiquez votre nom pour qu'on reconnaisse votre commande.");
+ if(!telOk(phone))bad("f-phone","Indiquez un numéro valide, par exemple 06 12 34 56 78 : la confirmation part par SMS.");
+ if(!F.cgv)bad("f-cgv","Pour commander, acceptez les conditions générales de vente.");
+ if(E.length){E.forEach(([id,m])=>fieldErr(id,m));$("#err").textContent=E.length>1?`Il reste ${E.length} informations à compléter.`:E[0][1];$("#"+E[0][0]).focus();return}
  if($("#f-web").value||Date.now()-openedAt<3000){$("#err").textContent="Vérifiez votre commande puis réessayez.";return}
  try{if(F.remember)localStorage.setItem("cc-client",JSON.stringify({name,phone,time:$("#f-time").value,addr:F.addr||"",comp:F.comp||"",geo:F.geo&&F.geo.label===F.addr&&"city" in F.geo?F.geo:null}));else localStorage.removeItem("cc-client")}catch(x){}
  lastMsg=buildMsg();const order=buildOrder();const btn=$("#submitBtn");btn.disabled=true;btn.textContent="Envoi en cours…";
  try{const db=await withTimeout(getDb(),8000);
   const ref=await withTimeout(fbMod.addDoc(fbMod.collection(db,"commandes"),{...order,createdAt:fbMod.serverTimestamp()}),10000);
   lastRef="#"+ref.id.slice(0,6).toUpperCase();notify(order,lastRef);
+  lastRecap=`${order.retrait.type==="livraison"?"Livraison":"Retrait"} le ${fmtDate(order.retrait.date)} vers ${fmtH(order.retrait.heure)}, ${order.retrait.evenement||order.retrait.lieu}. Total : ${eur(order.total)}.`;
   cart=[];saveCart();renderCount();step="ok";F.note="";
  }catch(err){step="sent"}
  renderDrawer();$("#dbody").scrollTop=0});
 let lastFocus=null;
-function openCart(){lastFocus=document.activeElement;step="cart";renderDrawer();document.body.classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#closeCart").focus()}
+function openCart(){openedAt=Date.now();lastFocus=document.activeElement;step="cart";renderDrawer();document.body.classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#closeCart").focus()}
 function closeCart(){if(!document.body.classList.contains("open"))return;document.body.classList.remove("open");$("#drawer").setAttribute("aria-hidden","true");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $("#drawer").addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...$("#drawer").querySelectorAll("a[href],button:not([disabled]),input:not([tabindex='-1']),select,textarea")].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 $("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListener("click",closeCart);$("#scrim").addEventListener("click",closeCart);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 
 /* ----- agenda, photos, contact ----- */
-function renderAgenda(){$("#agendaList").innerHTML=upcoming.length?upcoming.map((e,i)=>{const d=pd(e.d);return `<li><div class="date">${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})}<small>${d.toLocaleDateString("fr-FR",{weekday:"long"})}</small></div><div><h3>${esc(e.nom)}</h3><p>${esc(e.lieu)}${e.h?" · ":""}${esc(e.h)}</p></div><button class="btn b-ghost" data-pre="${i}">Commander pour ce jour</button></li>`}).join(""):agendaState==="loading"?`<li class="agempty"><div><h3>Chargement des prochaines dates…</h3></div></li>`:`<li class="agempty"><div><h3>Prochaines dates bientôt en ligne</h3><p>Suivez-nous sur Instagram pour les annonces.</p></div></li>`;}
+function renderAgenda(){$("#agendaList").innerHTML=upcoming.length?upcoming.map((e,i)=>{const d=pd(e.d);return `<li><div class="date">${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})}<small>${d.toLocaleDateString("fr-FR",{weekday:"long"})}</small></div><div><h3>${esc(e.nom)}</h3><p>${esc(e.lieu)}${e.h?" · ":""}${esc(e.h)}</p></div>${orderable(e)?`<button class="btn b-ghost" data-pre="${i}">Commander pour ce jour</button>`:`<span class="note" style="margin:0">Commandes closes, venez nous voir sur place</span>`}</li>`}).join(""):agendaState==="loading"?`<li class="agempty"><div><h3>Chargement des prochaines dates…</h3></div></li>`:`<li class="agempty"><div><h3>Prochaines dates bientôt en ligne</h3><p>Suivez-nous sur Instagram pour les annonces.</p></div></li>`;}
 function setAgenda(list){AGENDA=list;upcoming=AGENDA.filter(e=>pd(e.d)>=today).sort((a,b)=>pd(a.d)-pd(b.d));agendaState="ok";renderAgenda();if(document.body.classList.contains("open")&&step==="cart")renderDrawer()}
 renderAgenda();
 fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/site/agenda`).then(r=>r.ok?r.json():r.status===404?{fields:{}}:Promise.reject(r.status)).then(j=>{
  const v=(((j.fields||{}).events||{}).arrayValue||{}).values||[];const sv=(f,k)=>String(((f[k]||{}).stringValue)||"");
  setAgenda(v.map(x=>(x.mapValue||{}).fields||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(sv(f,"d"))).map(f=>({d:sv(f,"d"),nom:sv(f,"n")||"Marché",lieu:sv(f,"l"),h:sv(f,"h")})))}).catch(()=>setAgenda([]));
-$("#agendaList").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){F.mode="retrait";F.where="e"+b.dataset.pre;F.picked=true;location.hash="carte"}});
+$("#agendaList").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){if($("#orderForm")){readForm();$("#dbody").innerHTML=""}F.mode="retrait";F.where="e"+b.dataset.pre;F.picked=true;location.hash="carte"}});
 const PH=[["La caravane au marché",COOKIES[0]],["Fournée du matin",COOKIES[5]],["Le latte maison",null]];
 if($("#photos"))$("#photos").innerHTML=PH.map(([t,c],i)=>`<div class="photo">${c?cookieSvg(c,i?40:58).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"'):cupSvg(BOISSONS[3]).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"')}<span>${esc(t)}</span></div>`).join("");
 $("#contactLine").innerHTML=`<a href="tel:${CONTACT.tel.replace(/\s/g,"")}">${esc(CONTACT.tel)}</a> · <a href="mailto:${CONTACT.email}">${esc(CONTACT.email)}</a> · <a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">Instagram @${esc(CONTACT.instagram)}</a>`;
