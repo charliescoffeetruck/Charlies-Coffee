@@ -9,6 +9,7 @@
 <meta property="og:title" content="Charlie's Coffee, cookies maison et café en caravane"><meta property="og:description" content="Commandez votre boîte de cookies en ligne : retrait sur nos marchés ou livraison offerte dans 12 communes.">
 <meta property="og:image" content="https://charliescoffee.fr/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json" id="ld">{"@context":"https://schema.org","@type":"FoodEstablishment","@id":"https://charliescoffee.fr/#nous","name":"Charlie's Coffee","description":"Cookies faits main et café servis depuis une caravane vintage, sur les marchés et lors d'événements.","url":"https://charliescoffee.fr/","image":"https://charliescoffee.fr/img/partage.jpg","telephone":"+33645120430","email":"charlies.coffeetruck@gmail.com","servesCuisine":["Cookies","Café"],"priceRange":"€","paymentAccepted":"Espèces, carte bancaire","areaServed":["Seine-Saint-Denis","Seine-et-Marne"],"sameAs":["https://instagram.com/charlies_coffeetruck"]}</script>
+<meta name="theme-color" content="#DFC89F">
 <link rel="icon" type="image/png" href="img/icone.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <style>
@@ -207,7 +208,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .photo:first-child{grid-row:span 2}
 .photo svg{width:100%;height:100%;display:block}
 .photo span{position:absolute;left:12px;bottom:10px;color:#F3EBDA;font-size:14px;font-weight:500}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}.facts div{font-size:15px;color:var(--soft)}.facts strong{display:block;font-size:24px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:12px clamp(16px,4vw,28px);margin-top:20px}.facts div{font-size:15px;color:var(--soft)}.facts strong{display:block;font-size:clamp(19px,5.4vw,24px);color:var(--ink);white-space:nowrap}
 @media(max-width:760px){.story .wrap{grid-template-columns:1fr}}
 </style>
 <section class="band story" id="caravane"><div class="wrap">
@@ -226,7 +227,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 <style>
 .agenda{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 .agenda li{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
-.date{font-weight:800;font-size:20px;line-height:1.1}.date small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.cal{background:none;border:0;padding:10px 0;margin:0;min-height:44px;font:inherit;font-size:15px;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.date{font-weight:800;font-size:20px;line-height:1.1}.date small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
 .agenda li.agempty{display:block}
 .agenda h3{font-size:18px;font-weight:700}.agenda p a{color:inherit}.agenda p{margin:2px 0 0;color:var(--soft);font-size:15px}
 @media(max-width:600px){.agenda li{grid-template-columns:80px minmax(0,1fr)}.agenda li .btn{grid-column:1/-1}}
@@ -259,7 +260,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
   <form id="evForm" novalidate>
     <h3>Demander un devis</h3>
     <label for="ev-type">Votre événement</label><select id="ev-type"><option>Mariage</option><option>Anniversaire</option><option>Événement d'entreprise</option><option>Marché ou fête de ville</option><option>Grosse commande de cookies</option><option>Autre</option></select>
-    <div class="two"><div><label for="ev-date">Date ou période</label><input id="ev-date" placeholder="12 juin, ou juin"></div><div><label for="ev-nb">Nombre de personnes</label><input id="ev-nb" inputmode="numeric" placeholder="80"></div></div>
+    <div class="two" style="align-items:end"><div><label for="ev-date">Date ou période</label><input id="ev-date" placeholder="12 juin, ou juin"></div><div><label for="ev-nb">Nombre de personnes</label><input id="ev-nb" inputmode="numeric" placeholder="80"></div></div>
     <label for="ev-lieu">Ville</label><input id="ev-lieu" autocomplete="address-level2">
     <fieldset><legend>Ce qui vous ferait plaisir</legend><label class="chk"><input type="checkbox" value="cookies" checked> Cookies</label><label class="chk"><input type="checkbox" value="boissons chaudes"> Boissons chaudes</label><label class="chk"><input type="checkbox" value="boissons fraîches"> Boissons fraîches</label></fieldset>
     <label for="ev-nom">Votre nom</label><input id="ev-nom" autocomplete="name">
@@ -734,7 +735,14 @@ $("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListen
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 
 /* ----- agenda, photos, contact ----- */
-function renderAgenda(){$("#agendaList").innerHTML=upcoming.length?upcoming.map((e,i)=>{const d=pd(e.d);return `<li><div class="date">${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})}<small>${d.toLocaleDateString("fr-FR",{weekday:"long"})}</small></div><div><h3>${esc(e.nom)}</h3><p>${esc(e.lieu)}${e.h?" · ":""}${esc(e.h)}</p></div>${orderable(e)?`<button class="btn b-ghost" data-pre="${i}">Commander pour ce jour</button>`:`<span class="note" style="margin:0">Commandes closes, venez nous voir sur place</span>`}</li>`}).join(""):agendaState==="loading"?`<li class="agempty"><div><h3>Chargement des prochaines dates…</h3></div></li>`:`<li class="agempty"><div><h3>Prochaines dates bientôt en ligne</h3><p>Suivez-nous sur <a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">Instagram</a> pour les annonces, ou faites-vous livrer dans 12 communes voisines.</p><button class="btn b-ghost" type="button" data-liv style="margin-top:12px">Me faire livrer</button></div></li>`;}
+function renderAgenda(){$("#agendaList").innerHTML=upcoming.length?upcoming.map((e,i)=>{const d=pd(e.d);return `<li><div class="date">${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})}<small>${d.toLocaleDateString("fr-FR",{weekday:"long"})}</small></div><div><h3>${esc(e.nom)}</h3><p>${esc(e.lieu)}${e.h?" · ":""}${esc(e.h)}</p><button class="cal" type="button" data-cal="${i}" aria-label="Ajouter à mon calendrier : ${esc(e.nom)}, ${esc(fmtDate(e.d))}">Ajouter à mon calendrier</button></div>${orderable(e)?`<button class="btn b-ghost" data-pre="${i}">Commander pour ce jour</button>`:`<span class="note" style="margin:0">Commandes closes, venez nous voir sur place</span>`}</li>`}).join(""):agendaState==="loading"?`<li class="agempty"><div><h3>Chargement des prochaines dates…</h3></div></li>`:`<li class="agempty"><div><h3>Prochaines dates bientôt en ligne</h3><p>Suivez-nous sur <a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">Instagram</a> pour les annonces, ou faites-vous livrer dans 12 communes voisines.</p><button class="btn b-ghost" type="button" data-liv style="margin-top:12px">Me faire livrer</button></div></li>`;}
+/* Fichier calendrier : horaires lus dans « 9h-12h30 », sinon toute la journée */
+function calText(e){const m=/^\s*(\d{1,2})\s*[h:]\s*(\d{2})?\s*(?:-|–|à)\s*(\d{1,2})\s*[h:]\s*(\d{2})?\s*$/i.exec(e.h||""),z=n=>String(n).padStart(2,"0"),day=e.d.replace(/-/g,""),nx=pd(e.d);nx.setDate(nx.getDate()+1);
+ const ok=m&&+m[1]<24&&+m[3]<24&&(+m[3]*60+ +(m[4]||0))>(+m[1]*60+ +(m[2]||0)),q=s=>String(s||"").trim().replace(/[\\;,]/g,"\\$&").replace(/[\r\n]+/g," ");
+ return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Charlies Coffee//Agenda//FR","BEGIN:VEVENT","UID:"+day+"-"+q(e.lieu||e.nom).toLowerCase().replace(/[^a-z0-9]/g,"")+"@charliescoffee.fr","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),
+  ok?`DTSTART:${day}T${z(m[1])}${m[2]||"00"}00`:"DTSTART;VALUE=DATE:"+day,ok?`DTEND:${day}T${z(m[3])}${m[4]||"00"}00`:"DTEND;VALUE=DATE:"+nx.getFullYear()+z(nx.getMonth()+1)+z(nx.getDate()),
+  "SUMMARY:"+q("Charlie's Coffee, "+e.nom),"LOCATION:"+q(e.lieu),"URL:https://charliescoffee.fr/","END:VEVENT","END:VCALENDAR"].join("\r\n")}
+function addCal(e){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([calText(e)],{type:"text/calendar;charset=utf-8"}));a.download="charlies-coffee-"+e.d+".ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 function ldEvents(){let x=$("#ldEv");if(!upcoming.length){if(x)x.remove();return}if(!x){x=document.createElement("script");x.type="application/ld+json";x.id="ldEv";document.head.append(x)}
  x.textContent=JSON.stringify(upcoming.filter(e=>e.lieu.trim()).map(e=>({"@context":"https://schema.org","@type":"Event",name:"Charlie's Coffee, "+e.nom,startDate:e.d,eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",location:{"@type":"Place",name:e.lieu.trim(),address:{"@type":"PostalAddress",addressLocality:e.lieu.trim(),addressCountry:"FR"}},performer:{"@id":"https://charliescoffee.fr/#nous"}})))}
 function setAgenda(list){AGENDA=list;upcoming=AGENDA.filter(e=>pd(e.d)>=today).sort((a,b)=>pd(a.d)-pd(b.d));agendaState="ok";renderAgenda();ldEvents();renderBox();if(document.body.classList.contains("open")&&step==="cart")renderDrawer()}
@@ -749,7 +757,7 @@ loadDispo();
 fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/site/agenda`).then(r=>r.ok?r.json():r.status===404?{fields:{}}:Promise.reject(r.status)).then(j=>{
  const v=(((j.fields||{}).events||{}).arrayValue||{}).values||[];const sv=(f,k)=>String(((f[k]||{}).stringValue)||"");
  setAgenda(v.map(x=>(x.mapValue||{}).fields||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(sv(f,"d"))).map(f=>({d:sv(f,"d"),nom:sv(f,"n")||"Marché",lieu:sv(f,"l"),h:sv(f,"h")})))}).catch(()=>setAgenda([]));
-$("#agendaList").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){if($("#orderForm")){readForm();$("#dbody").innerHTML=""}F.mode="retrait";F.where="e"+b.dataset.pre;F.picked=true;renderBox();if(totals().nC>=MIN_COOKIES)openCart();else location.hash="carte"}
+$("#agendaList").addEventListener("click",e=>{const cb=e.target.closest("[data-cal]");if(cb){addCal(upcoming[cb.dataset.cal]);return}const b=e.target.closest("[data-pre]");if(b){if($("#orderForm")){readForm();$("#dbody").innerHTML=""}F.mode="retrait";F.where="e"+b.dataset.pre;F.picked=true;renderBox();if(totals().nC>=MIN_COOKIES)openCart();else location.hash="carte"}
  if(e.target.closest("[data-liv]")){if($("#orderForm")){readForm();$("#dbody").innerHTML=""}F.mode="livraison";renderBox();if(totals().nC>=MIN_COOKIES)openCart();else location.hash="carte"}});
 const PH=[["La caravane au marché",COOKIES[0]],["Fournée du matin",COOKIES[5]],["Le latte maison",null]];
 if($("#photos"))$("#photos").innerHTML=PH.map(([t,c],i)=>`<div class="photo">${c?cookieSvg(c,i?40:58).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"'):cupSvg(BOISSONS[3]).replace('viewBox="-110 -75 220 150"','viewBox="-90 -90 180 180" preserveAspectRatio="xMidYMid slice"')}<span>${esc(t)}</span></div>`).join("");
